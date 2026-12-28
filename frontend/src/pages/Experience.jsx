@@ -40,8 +40,8 @@ const Experience = () => {
 
         {/* Hero Content */}
         <div className={`relative z-30 px-6 text-center max-w-4xl mx-auto transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-playfair font-bold mb-8 leading-tight">
-            Trải Nghiệm Cùng HomeStay
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-8 leading-tight">
+            Trải Nghiệm Cùng ManhVHomestay
           </h1>
           <div className="w-24 h-1 bg-gradient-to-r from-blue-400 to-purple-400 mx-auto rounded-full mb-8"></div>
           
@@ -62,12 +62,12 @@ const Experience = () => {
         <div className="max-w-7xl mx-auto">
           {/* Section Header */}
           <div className={`text-center mb-16 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-playfair font-bold text-gray-900 mb-6">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-6">
               Chia Sẻ Từ Du Khách
             </h2>
             <div className="w-20 h-1 bg-gradient-to-r from-blue-500 to-purple-500 mx-auto rounded-full mb-8"></div>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-              Lắng nghe cảm nhận thực tế từ những khách hàng đã có kỳ nghỉ tuyệt vời cùng HomeStay
+              Lắng nghe cảm nhận thực tế từ những khách hàng đã có kỳ nghỉ tuyệt vời cùng ManhVHomestay
             </p>
           </div>
 
@@ -132,7 +132,7 @@ const Experience = () => {
                 ))}
               </div>
               <p className="text-gray-700 leading-relaxed">
-                "HomeStay đã giúp chuyến đi công tác và nghỉ ngơi của tôi tại Đà Lạt trở nên vô cùng hoàn hảo. Phòng sạch sẽ, quy trình đặt phòng nhanh gọn chỉ trong vài giây!"
+                "ManhVHomestay đã giúp chuyến đi công tác và nghỉ ngơi của tôi tại Đà Lạt trở nên vô cùng hoàn hảo. Phòng sạch sẽ, quy trình đặt phòng nhanh gọn chỉ trong vài giây!"
               </p>
             </div>
 
@@ -150,7 +150,7 @@ const Experience = () => {
                 ))}
               </div>
               <p className="text-gray-700 leading-relaxed">
-                "Là người thường xuyên du lịch trải nghiệm, tôi đánh giá rất cao sự chăm chút của HomeStay. Các gợi ý phòng luôn vượt trên sự kỳ vọng của tôi và gia đình."
+                "Là người thường xuyên du lịch trải nghiệm, tôi đánh giá rất cao sự chăm chút của ManhVHomestay. Các gợi ý phòng luôn vượt trên sự kỳ vọng của tôi và gia đình."
               </p>
             </div>
 
@@ -168,7 +168,7 @@ const Experience = () => {
                 ))}
               </div>
               <p className="text-gray-700 leading-relaxed">
-                "HomeStay giúp tôi tìm thấy những căn villa nguyên căn view biển tuyệt đẹp cho nhóm bạn. Tiện ích đầy đủ, giá cả minh bạch và không phát sinh chi phí ẩn."
+                "ManhVHomestay giúp tôi tìm thấy những căn villa nguyên căn view biển tuyệt đẹp cho nhóm bạn. Tiện ích đầy đủ, giá cả minh bạch và không phát sinh chi phí ẩn."
               </p>
             </div>
 
@@ -186,7 +186,7 @@ const Experience = () => {
                 ))}
               </div>
               <p className="text-gray-700 leading-relaxed">
-                "Chủ nhà đón tiếp rất nhiệt tình, hỗ trợ nhận phòng sớm và chuẩn bị sẵn xe máy. Tôi chắc chắn sẽ quay lại sử dụng HomeStay cho các chuyến đi tiếp theo."
+                "Chủ nhà đón tiếp rất nhiệt tình, hỗ trợ nhận phòng sớm và chuẩn bị sẵn xe máy. Tôi chắc chắn sẽ quay lại sử dụng ManhVHomestay cho các chuyến đi tiếp theo."
               </p>
             </div>
 
@@ -204,7 +204,7 @@ const Experience = () => {
                 ))}
               </div>
               <p className="text-gray-700 leading-relaxed">
-                "Không gian yên tĩnh, thiết kế vintage ấm cúng và đầy đủ góc chụp ảnh đẹp. Cảm ơn HomeStay đã tạo nên một trải nghiệm cuối tuần đáng nhớ!"
+                "Không gian yên tĩnh, thiết kế vintage ấm cúng và đầy đủ góc chụp ảnh đẹp. Cảm ơn ManhVHomestay đã tạo nên một trải nghiệm cuối tuần đáng nhớ!"
               </p>
             </div>
 

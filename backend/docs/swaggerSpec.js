@@ -1,7 +1,7 @@
 const swaggerSpec = {
     openapi: "3.0.3",
     info: {
-        title: "HomeStay Booking & Management REST API",
+        title: "ManhVHomestay Booking & Management REST API",
         version: "1.1.0",
         description:
             "Tài liệu RESTful API cho hệ thống đặt phòng & quản lý Homestay phân quyền 3 cấp (Khách hàng - Chủ Homestay - Quản trị viên), hỗ trợ Row-level Locking chống trùng lịch, giá theo mùa, OTP Email 6 số, và thanh toán VNPay Sandbox (HMAC-SHA512).",
@@ -306,7 +306,7 @@ const swaggerSpec = {
             get: {
                 tags: ["Bookings"],
                 security: [{ bearerAuth: [] }],
-                summary: "Danh sách đơn đặt, doanh thu và biểu đồ 6 tháng của Chủ nhà (Partner)",
+                summary: "Danh sách đơn đặt, doanh thu và biểu đồ 6 tháng của Chủ nhà (Partner) (kèm hoa hồng sàn 30%)",
                 responses: { 200: { description: "Dữ liệu dashboard" } },
             },
         },
@@ -449,7 +449,20 @@ const swaggerSpec = {
             get: {
                 tags: ["Admin"],
                 security: [{ bearerAuth: [] }],
-                summary: "Thống kê tổng quan toàn sàn & doanh thu 6 tháng (Admin)",
+                summary: "Thống kê tổng quan toàn sàn & doanh thu 6 tháng (Admin) (kèm hoa hồng sàn 30%)",
+                responses: { 200: { description: "Thành công" } },
+            },
+        },
+        "/api/admin/revenue": {
+            get: {
+                tags: ["Admin"],
+                security: [{ bearerAuth: [] }],
+                summary: "Quản lý doanh thu theo tháng và tổng doanh thu lũy kế từ trước tới nay của từng Homestay (Admin, hoa hồng sàn 30%)",
+                parameters: [
+                    { name: "month", in: "query", required: false, schema: { type: "string", example: "2026-12" }, description: "Tháng thống kê (YYYY-MM)" },
+                    { name: "from", in: "query", required: false, schema: { type: "string", format: "date" }, description: "Từ ngày (YYYY-MM-DD)" },
+                    { name: "to", in: "query", required: false, schema: { type: "string", format: "date" }, description: "Đến ngày (YYYY-MM-DD)" },
+                ],
                 responses: { 200: { description: "Thành công" } },
             },
         },

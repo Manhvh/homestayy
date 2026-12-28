@@ -80,13 +80,22 @@ const AdminCategories = () => {
         setEditIcon(item.icon || '');
     };
 
-    const handleCloseEdit = () => {
+    const handleCloseEdit = useCallback(() => {
         if (updating) return;
         setEditingItem(null);
         setEditName('');
         setEditDesc('');
         setEditIcon('');
-    };
+    }, [updating]);
+
+    useEffect(() => {
+        if (!editingItem) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') handleCloseEdit();
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [editingItem, handleCloseEdit]);
 
     const handleUpdate = async (e) => {
         e.preventDefault();
@@ -116,6 +125,9 @@ const AdminCategories = () => {
             if (data.success) {
                 toast.success(data.message || "Cập nhật danh mục thành công!");
                 setEditingItem(null);
+                setEditName('');
+                setEditDesc('');
+                setEditIcon('');
                 loadCategories();
                 refreshGlobalCategories();
             } else {
@@ -157,6 +169,8 @@ const AdminCategories = () => {
 
     useEffect(() => {
         setCurrentPage(1);
+        setNewName('');
+        setNewDesc('');
     }, [activeTab]);
 
     const paginatedList = useMemo(() => {
@@ -179,7 +193,7 @@ const AdminCategories = () => {
                     onClick={() => setActiveTab('amenity')}
                     className={`py-3 px-6 text-sm font-bold border-b-2 transition cursor-pointer ${
                         activeTab === 'amenity'
-                            ? 'border-purple-600 text-purple-700'
+                            ? 'border-[#465FFF] text-[#465FFF]'
                             : 'border-transparent text-gray-500 hover:text-gray-700'
                     }`}
                 >
@@ -189,7 +203,7 @@ const AdminCategories = () => {
                     onClick={() => setActiveTab('city')}
                     className={`py-3 px-6 text-sm font-bold border-b-2 transition cursor-pointer ${
                         activeTab === 'city'
-                            ? 'border-purple-600 text-purple-700'
+                            ? 'border-[#465FFF] text-[#465FFF]'
                             : 'border-transparent text-gray-500 hover:text-gray-700'
                     }`}
                 >
@@ -225,7 +239,7 @@ const AdminCategories = () => {
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="w-full sm:w-auto px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white font-semibold rounded-xl text-sm transition shadow-sm disabled:opacity-50 cursor-pointer"
+                    className="w-full sm:w-auto px-6 py-2.5 bg-[#465FFF] hover:bg-[#3641F5] text-white font-semibold rounded-xl text-sm transition shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                     {submitting ? "Đang thêm..." : "+ Thêm mới"}
                 </button>
@@ -355,7 +369,7 @@ const AdminCategories = () => {
                                 <button
                                     type="submit"
                                     disabled={updating}
-                                    className="px-5 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold shadow-sm disabled:opacity-50 cursor-pointer"
+                                    className="px-5 py-2 rounded-xl bg-[#465FFF] hover:bg-[#3641F5] text-white text-xs font-semibold shadow-sm disabled:opacity-50 cursor-pointer"
                                 >
                                     {updating ? "Đang lưu..." : "Lưu thay đổi"}
                                 </button>

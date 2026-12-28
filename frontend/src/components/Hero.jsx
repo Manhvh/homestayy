@@ -1,186 +1,174 @@
-import React, { useState, useEffect } from "react";
-import { assets, cities } from "../assets/assets";
+import React, { useState } from "react";
+import { cities } from "../assets/assets";
 import { useAppContext } from "../context/AppContext";
-import { getLocalTodayYMD } from "../utils/formatters";
+import { getLocalTodayYMD, getNextDayYMD } from "../utils/formatters";
 
-const HERO_IMAGES = [
-  "url('https://images.unsplash.com/photo-1564501049412-61c2a3083791?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2080&q=80')",
-  "url('https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')",
-  "url('https://images.unsplash.com/photo-1571896349842-33c89424de2d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2080&q=80')",
-  "url('https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=2070&q=80')"
-];
+const QUICK_CITIES = ["Đà Lạt", "Đà Nẵng", "Sa Pa", "Phú Quốc", "Hội An"];
 
 const Hero = () => {
-  const { navigate, axios, getToken, setSearchedCities, cities: dynamicCities, user, searchDates, setSearchDates } = useAppContext();
+  const {
+    navigate,
+    axios,
+    getToken,
+    setSearchedCities,
+    cities: dynamicCities,
+    user,
+    searchDates,
+    setSearchDates,
+  } = useAppContext();
+
   const [destination, setDestination] = useState("");
   const [checkIn, setCheckIn] = useState(() => searchDates?.checkIn || "");
   const [checkOut, setCheckOut] = useState(() => searchDates?.checkOut || "");
-  const [guests, setGuests] = useState(() => searchDates?.guests || 2);
-  const [isVisible, setIsVisible] = useState(false);
-  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+  const [guests, setGuests] = useState(() => Number(searchDates?.guests) || 2);
 
   const availableCities = dynamicCities && dynamicCities.length > 0 ? dynamicCities : cities;
-  const heroImages = HERO_IMAGES;
+  const today = getLocalTodayYMD();
 
-  useEffect(() => {
-    setIsVisible(true);
-    
-    // Auto-rotate background images
-    const interval = setInterval(() => {
-      setCurrentImageIndex((prev) => (prev + 1) % HERO_IMAGES.length);
-    }, 5000);
-
-    return () => clearInterval(interval);
-  }, []);
+  const updateGuests = (delta) => {
+    setGuests((prev) => {
+      const next = Math.max(1, Math.min(12, Number(prev) + delta));
+      setSearchDates({ guests: next });
+      return next;
+    });
+  };
 
   const onSearch = async (e) => {
     e.preventDefault();
+    const cleanedDest = destination.trim();
     setSearchDates({
       checkIn: checkIn || "",
       checkOut: checkOut || "",
       guests: Number(guests) || 2,
     });
+
     const queryParams = new URLSearchParams();
-    if (destination) queryParams.set("destination", destination);
+    if (cleanedDest) queryParams.set("destination", cleanedDest);
     if (checkIn) queryParams.set("checkIn", checkIn);
     if (checkOut) queryParams.set("checkOut", checkOut);
-    if (guests) queryParams.set("guests", guests);
+    if (guests) queryParams.set("guests", String(guests));
 
     navigate(`/rooms?${queryParams.toString()}`);
 
-    // Call API to save recent searched City if user logged in
     try {
-      if (user && destination) {
+      if (user && cleanedDest) {
         const token = await getToken();
         if (token) {
-          await axios.post('/api/user/store-recent-search', { recentSearchedCity: destination },
-            { headers: { Authorization: `Bearer ${token}` } });
+          await axios.post(
+            "/api/user/store-recent-search",
+            { recentSearchedCity: cleanedDest },
+            { headers: { Authorization: `Bearer ${token}` } }
+          );
         }
       }
     } catch (err) {
       console.log(err.message);
     }
 
-    if (destination) {
+    if (cleanedDest) {
       setSearchedCities((prevSearchedCities) => {
-        const updatedSearchedCities = [...prevSearchedCities, destination];
-        if (updatedSearchedCities.length > 3) {
-          updatedSearchedCities.shift();
-        }
-        return updatedSearchedCities;
+        const updated = [...prevSearchedCities.filter((c) => c !== cleanedDest), cleanedDest];
+        if (updated.length > 3) updated.shift();
+        return updated;
       });
     }
   };
 
   return (
-    <div className="relative flex flex-col items-start justify-center px-4 sm:px-6 md:px-16 lg:px-24 xl:px-32 pt-24 pb-14 md:pt-28 md:pb-24 text-white bg-slate-900 bg-cover bg-center bg-no-repeat min-h-screen overflow-x-hidden">
-      {/* Animated Background */}
-      <div 
-        className="absolute inset-0 transition-all duration-1000 ease-in-out"
-        style={{ 
-          backgroundImage: `${heroImages[currentImageIndex]}, url(${assets.heroImage})`,
-          transform: 'scale(1.05)',
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat'
-        }}
-      />
-      
-      {/* Image transition overlay */}
-      <div 
-        className="absolute inset-0 transition-opacity duration-1000 ease-in-out"
-        style={{ 
-          backgroundImage: `${heroImages[(currentImageIndex + 1) % heroImages.length]}, url(${assets.heroImage})`,
-          backgroundSize: 'cover',
-          backgroundPosition: 'center',
-          backgroundRepeat: 'no-repeat',
-          opacity: 0
-        }}
-      />
-      
-      {/* Gradient Overlay */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/75 via-black/55 to-black/70 md:bg-gradient-to-r md:from-black/75 md:via-black/50 md:to-black/30" />
-      
-      {/* Floating Elements */}
-      <div className="absolute top-20 right-20 w-32 h-32 bg-white/10 rounded-full blur-xl animate-pulse hidden sm:block" />
-      <div className="absolute bottom-20 left-20 w-24 h-24 bg-blue-500/20 rounded-full blur-lg animate-bounce hidden sm:block" />
-      
-      {/* Main Content */}
-      <div className={`relative z-10 w-full max-w-6xl transform transition-all duration-1000 ${
-        isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-      }`}>
-        <div className="inline-block">
-          <p className="bg-gradient-to-r from-blue-500/85 to-purple-500/85 backdrop-blur-sm px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full text-xs sm:text-sm font-medium shadow-lg animate-fade-in">
-            Kỳ nghỉ hoàn hảo, Trải nghiệm thăng hoa
+    <section className="w-full bg-white">
+      {/* Booking.com Solid Deep Navy Hero Band */}
+      <div className="w-full bg-[#003B95] text-white pt-6 pb-16 sm:pt-10 sm:pb-20">
+        <div className="max-w-[1140px] mx-auto px-4">
+          <h1 className="text-[32px] sm:text-[42px] lg:text-[48px] font-extrabold leading-[1.15] tracking-tight text-white">
+            Tìm chỗ nghỉ tiếp theo
+          </h1>
+          <p className="text-base sm:text-[20px] lg:text-[22px] text-white/95 font-normal mt-2 max-w-3xl leading-snug">
+            Tìm ưu đãi homestay, biệt thự nghỉ dưỡng và nhiều hơn nữa trên ManhVHomestay...
           </p>
         </div>
-        
-        <h1 className="font-playfair text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold md:font-extrabold max-w-4xl mt-4 md:mt-6 leading-tight">
-          <span className="bg-gradient-to-r from-white via-blue-100 to-purple-100 bg-clip-text text-transparent animate-slide-up">
-            Khám Phá Điểm Đến
-          </span>
-          <br />
-          <span className="bg-gradient-to-r from-blue-400 via-purple-400 to-pink-400 bg-clip-text text-transparent animate-slide-up-delay">
-            Nghỉ Dưỡng Lý Tưởng
-          </span>
-        </h1>
-        
-        <p className="max-w-2xl mt-3 md:mt-6 text-sm sm:text-base md:text-xl text-gray-200 leading-relaxed animate-fade-in-delay">
-          Từ khu nghỉ dưỡng sang trọng đến homestay ấm cúng và thiên nhiên kỳ vĩ,{" "}
-          <br className="hidden md:block" />
-          <span className="text-blue-300 font-medium">Tìm kiếm phòng nghỉ hoàn hảo theo cách riêng của bạn</span>
-        </p>
+      </div>
 
-        {/* Modern Search Form */}
+      {/* Signature Overlapping Booking.com #FFB700 Yellow-Bordered Search Bar */}
+      <div className="max-w-[1140px] mx-auto px-4 -mt-8 relative z-20">
         <form
           onSubmit={onSearch}
-          className="w-full bg-white/95 backdrop-blur-md text-gray-700 rounded-2xl p-4 sm:p-6 mt-5 md:mt-10 flex flex-col lg:flex-row lg:items-end gap-3.5 sm:gap-4 max-w-6xl shadow-2xl border border-white/20 animate-slide-up-form overflow-hidden"
+          className="bg-[#FFB700] p-1 rounded-[8px] shadow-[0_2px_12px_rgba(0,0,0,0.16)] flex flex-col lg:flex-row items-stretch gap-1"
         >
-          {/* Destination */}
-          <div className="w-full min-w-0 lg:flex-1">
-            <div className="flex items-center gap-2 mb-1.5">
-              <div className="w-5 h-5 shrink-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full flex items-center justify-center text-white">
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <label htmlFor="destinationInput" className="text-xs sm:text-sm font-semibold text-gray-700">Điểm đến</label>
+          {/* Segment 1: Destination */}
+          <div className="relative flex-1 lg:flex-[1.35] bg-white rounded-[4px] px-3 py-2 flex items-center gap-2.5 border-2 border-transparent focus-within:border-[#006CE4] transition">
+            <svg
+              className="w-5 h-5 text-[#595959] shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M3 10.5V19m0-4h18m0 4v-5a3 3 0 00-3-3H6a3 3 0 00-3 3m4-7h10a2 2 0 012 2v2H5V9a2 2 0 012-2z"
+              />
+            </svg>
+            <div className="flex-1 min-w-0">
+              <label htmlFor="destinationInput" className="block text-[11px] font-medium text-[#595959] leading-tight">
+                Nhập điểm đến
+              </label>
+              <input
+                id="destinationInput"
+                type="text"
+                list="destinations"
+                value={destination}
+                onChange={(e) => setDestination(e.target.value)}
+                placeholder="Bạn muốn đến đâu?"
+                className="w-full text-sm font-semibold text-[#1A1A1A] placeholder:font-medium placeholder:text-[#595959] outline-none bg-transparent truncate"
+              />
+              <datalist id="destinations">
+                {availableCities.map((city, index) => (
+                  <option value={city} key={index} />
+                ))}
+              </datalist>
             </div>
-            <input
-              onChange={e => setDestination(e.target.value)}
-              value={destination}
-              list="destinations"
-              id="destinationInput"
-              type="text"
-              className="w-full min-w-0 max-w-full h-11 rounded-xl border-2 border-gray-200 px-3.5 py-2.5 text-sm text-gray-700 placeholder-gray-400 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-200 transition-all duration-300 bg-white"
-              placeholder="Bạn muốn đi đâu? (Để trống để xem tất cả)"
-            />
-            <datalist id="destinations">
-              {availableCities.map((city, index) => (
-                <option value={city} key={index} />
-              ))}
-            </datalist>
+            {destination && (
+              <button
+                type="button"
+                onClick={() => setDestination("")}
+                className="p-1 text-[#595959] hover:text-[#1A1A1A] cursor-pointer"
+                aria-label="Xóa điểm đến"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            )}
           </div>
 
-          {/* Check-in & Check-out grid on mobile/tablet, flex items on desktop */}
-          <div className="w-full min-w-0 grid grid-cols-1 sm:grid-cols-2 lg:contents gap-3.5 sm:gap-4">
-            {/* Check-in */}
-            <div className="w-full min-w-0 lg:flex-1">
-              <div className="flex items-center gap-2 mb-1.5">
-                <div className="w-5 h-5 shrink-0 bg-gradient-to-r from-green-500 to-emerald-500 rounded-full flex items-center justify-center text-white">
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <label htmlFor="checkIn" className="text-xs sm:text-sm font-semibold text-gray-700">Nhận phòng</label>
-              </div>
-              <div className="relative w-full min-w-0">
+          {/* Segment 2: Check-in — Check-out Dates */}
+          <div className="flex-1 lg:flex-[1.5] bg-white rounded-[4px] px-3 py-2 flex items-center gap-2.5 border-2 border-transparent focus-within:border-[#006CE4] transition">
+            <svg
+              className="w-5 h-5 text-[#595959] shrink-0"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.8}
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"
+              />
+            </svg>
+            <div className="grid grid-cols-2 gap-2 flex-1 min-w-0 items-center">
+              <div className="min-w-0">
+                <label htmlFor="checkIn" className="block text-[11px] font-medium text-[#595959] leading-tight">
+                  Ngày nhận phòng
+                </label>
                 <input
                   id="checkIn"
                   type="date"
                   value={checkIn}
-                  min={getLocalTodayYMD()}
+                  min={today}
                   onChange={(e) => {
                     const val = e.target.value;
                     setCheckIn(val);
@@ -188,120 +176,105 @@ const Hero = () => {
                     if (nextCheckOut !== checkOut) setCheckOut(nextCheckOut);
                     setSearchDates({ checkIn: val, checkOut: nextCheckOut });
                   }}
-                  className={`w-full min-w-0 max-w-full h-11 rounded-xl border-2 border-gray-200 px-3.5 py-2.5 text-sm outline-none focus:border-green-500 focus:ring-2 focus:ring-green-200 transition-all duration-300 bg-white cursor-pointer appearance-none block ${
-                    !checkIn ? "text-transparent sm:text-gray-700" : "text-gray-700"
-                  }`}
+                  className="w-full text-[13px] font-semibold text-[#1A1A1A] outline-none bg-transparent cursor-pointer"
                 />
-                {!checkIn && (
-                  <span className="pointer-events-none absolute inset-y-0 left-3.5 right-9 flex items-center text-sm text-gray-400 truncate sm:hidden">
-                    Chọn ngày nhận phòng
-                  </span>
-                )}
-                <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-gray-400 sm:hidden">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                </span>
               </div>
-            </div>
-
-            {/* Check-out */}
-            <div className="w-full min-w-0 lg:flex-1">
-              <div className="flex items-center gap-2 mb-1.5">
-                <div className="w-5 h-5 shrink-0 bg-gradient-to-r from-orange-500 to-red-500 rounded-full flex items-center justify-center text-white">
-                  <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <label htmlFor="checkOut" className="text-xs sm:text-sm font-semibold text-gray-700">Trả phòng</label>
-              </div>
-              <div className="relative w-full min-w-0">
+              <div className="min-w-0 border-l border-[#E7E7E7] pl-2">
+                <label htmlFor="checkOut" className="block text-[11px] font-medium text-[#595959] leading-tight">
+                  Ngày trả phòng
+                </label>
                 <input
                   id="checkOut"
                   type="date"
                   value={checkOut}
-                  min={checkIn || getLocalTodayYMD()}
+                  min={getNextDayYMD(checkIn) || today}
                   onChange={(e) => {
                     const val = e.target.value;
                     setCheckOut(val);
                     setSearchDates({ checkOut: val });
                   }}
-                  className={`w-full min-w-0 max-w-full h-11 rounded-xl border-2 border-gray-200 px-3.5 py-2.5 text-sm outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200 transition-all duration-300 bg-white cursor-pointer appearance-none block ${
-                    !checkOut ? "text-transparent sm:text-gray-700" : "text-gray-700"
-                  }`}
+                  className="w-full text-[13px] font-semibold text-[#1A1A1A] outline-none bg-transparent cursor-pointer"
                 />
-                {!checkOut && (
-                  <span className="pointer-events-none absolute inset-y-0 left-3.5 right-9 flex items-center text-sm text-gray-400 truncate sm:hidden">
-                    Chọn ngày trả phòng
-                  </span>
-                )}
-                <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-gray-400 sm:hidden">
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
+              </div>
+            </div>
+          </div>
+
+          {/* Segment 3: Guests Occupancy */}
+          <div className="lg:w-[260px] shrink-0 bg-white rounded-[4px] px-3 py-2 flex items-center justify-between gap-2 border-2 border-transparent focus-within:border-[#006CE4] transition">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <svg
+                className="w-5 h-5 text-[#595959] shrink-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.8}
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                />
+              </svg>
+              <div className="min-w-0">
+                <span className="block text-[11px] font-medium text-[#595959] leading-tight">
+                  Khách & phòng
+                </span>
+                <span className="block text-sm font-semibold text-[#1A1A1A] truncate">
+                  {guests} khách · 1 phòng
                 </span>
               </div>
             </div>
-          </div>
-
-          {/* Guests */}
-          <div className="w-full min-w-0 lg:w-36">
-            <div className="flex items-center gap-2 mb-1.5">
-              <div className="w-5 h-5 shrink-0 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white">
-                <svg className="w-3 h-3" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
-                </svg>
-              </div>
-              <label htmlFor="guests" className="text-xs sm:text-sm font-semibold text-gray-700">Số khách</label>
+            <div className="flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={() => updateGuests(-1)}
+                disabled={guests <= 1}
+                className="w-7 h-7 rounded-[4px] border border-[#006CE4] text-[#006CE4] font-bold flex items-center justify-center hover:bg-[#F0F6FF] disabled:opacity-35 disabled:border-gray-300 disabled:text-gray-400 cursor-pointer"
+                aria-label="Giảm số khách"
+              >
+                −
+              </button>
+              <button
+                type="button"
+                onClick={() => updateGuests(1)}
+                disabled={guests >= 12}
+                className="w-7 h-7 rounded-[4px] border border-[#006CE4] text-[#006CE4] font-bold flex items-center justify-center hover:bg-[#F0F6FF] disabled:opacity-35 cursor-pointer"
+                aria-label="Tăng số khách"
+              >
+                +
+              </button>
             </div>
-            <input
-              min={1}
-              max={8}
-              id="guests"
-              type="number"
-              value={guests}
-              onChange={(e) => {
-                const val = e.target.value;
-                setGuests(val);
-                setSearchDates({ guests: Number(val) || 1 });
-              }}
-              className="w-full min-w-0 max-w-full h-11 rounded-xl border-2 border-gray-200 px-3.5 py-2.5 text-sm text-gray-700 outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-200 transition-all duration-300 bg-white"
-              placeholder="2"
-            />
           </div>
 
+          {/* Segment 4: Search CTA */}
           <button
             type="submit"
-            className="w-full lg:w-auto h-12 lg:h-11 mt-1 lg:mt-0 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 px-6 sm:px-8 text-white font-semibold hover:from-blue-700 hover:to-purple-700 active:scale-[0.99] lg:hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl cursor-pointer shrink-0"
+            className="bg-[#006CE4] hover:bg-[#0057B8] text-white font-semibold text-[18px] px-8 py-3.5 rounded-[4px] transition-colors cursor-pointer shrink-0 flex items-center justify-center"
           >
-            <img src={assets.searchIcon} alt="search-icon" className="h-5 w-5 brightness-0 invert" />
-            <span>Tìm kiếm phòng</span>
+            Tìm
           </button>
         </form>
-      </div>
 
-      {/* Image Indicators */}
-      <div className="absolute bottom-4 md:bottom-16 left-1/2 transform -translate-x-1/2 flex gap-2 z-10">
-        {heroImages.map((_, index) => (
-          <button
-            key={index}
-            onClick={() => setCurrentImageIndex(index)}
-            className={`w-2.5 h-2.5 md:w-3 md:h-3 rounded-full transition-all duration-300 ${
-              index === currentImageIndex 
-                ? 'bg-white scale-125' 
-                : 'bg-white/50 hover:bg-white/70'
-            }`}
-          />
-        ))}
-      </div>
+        {/* Sub-bar row: Quick destinations */}
+        <div className="mt-3.5 flex flex-wrap items-center justify-end gap-3">
 
-      {/* Scroll Indicator */}
-      <div className="hidden md:block absolute bottom-4 left-1/2 transform -translate-x-1/2 animate-bounce z-10">
-        <div className="w-6 h-10 border-2 border-white/50 rounded-full flex justify-center">
-          <div className="w-1 h-3 bg-white/70 rounded-full mt-2 animate-pulse"></div>
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <span className="text-xs text-[#595959] mr-1">Tìm nhanh:</span>
+            {QUICK_CITIES.map((city) => (
+              <button
+                key={city}
+                type="button"
+                onClick={() => navigate(`/rooms?destination=${encodeURIComponent(city)}`)}
+                className="px-3 py-1 rounded-full text-xs font-medium border border-[#E7E7E7] bg-white text-[#1A1A1A] hover:border-[#006CE4] hover:bg-[#F0F6FF] hover:text-[#006CE4] transition cursor-pointer"
+              >
+                {city}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

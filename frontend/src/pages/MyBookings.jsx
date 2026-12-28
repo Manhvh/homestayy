@@ -3,7 +3,7 @@ import Pagination from "../components/Pagination";
 import { assets } from "../assets/assets";
 import { useAppContext } from "../context/AppContext";
 import { downloadCsv } from "../utils/csvExport";
-import { parseLocalDateOnly, getLocalTodayYMD } from "../utils/formatters";
+import { parseLocalDateOnly, getLocalTodayYMD, isBookingPastCheckOut } from "../utils/formatters";
 import toast from "react-hot-toast";
 
 const PAGE_SIZE = 10;
@@ -91,9 +91,11 @@ const MyBookings = () => {
         window.location.href = data.paymentUrl;
       } else {
         toast.error(data.message || "Không thể khởi tạo thanh toán VNPay.");
+        fetchUserBookings();
       }
     } catch (error) {
       toast.error(error.response?.data?.message || error.message || "Lỗi kết nối VNPay.");
+      fetchUserBookings();
     } finally {
       setPayingBookingId(null);
     }
@@ -329,7 +331,7 @@ const MyBookings = () => {
   ];
 
   return (
-    <div className="min-h-screen bg-white pt-28 pb-24 px-4 sm:px-8 md:px-14 lg:px-20">
+    <div className="min-h-screen bg-white pt-8 pb-20 px-4 max-w-[1140px] mx-auto">
       <div className="max-w-6xl mx-auto">
         {/* Page Heading */}
         <h1 className="text-2xl sm:text-3xl font-bold text-[#111827] tracking-tight">
@@ -593,6 +595,8 @@ const MyBookings = () => {
         const isVnpay = b.paymentMethod === "VNPay";
         const canReview = b.status === "confirmed";
         const checkInDay = parseLocalDateOnly(b.checkInDate);
+        const pastCheckOut = isBookingPastCheckOut(b.checkOutDate, todayMidnight);
+        const canPayVnpay = !isPaid && b.status !== "cancelled" && !pastCheckOut;
         const canCancel = b.status !== "cancelled" && Boolean(checkInDay && todayMidnight < checkInDay);
 
         return (
@@ -792,7 +796,7 @@ const MyBookings = () => {
 
               {/* Action Buttons */}
               <div className="mt-6 flex flex-wrap items-center justify-end gap-2.5">
-                {!isPaid && b.status !== "cancelled" && (
+                {canPayVnpay && (
                   <button
                     type="button"
                     disabled={payingBookingId === bId}
@@ -844,9 +848,17 @@ const MyBookings = () => {
                   b.status !== "cancelled" && (
                     <span
                       className="px-3.5 py-2 rounded-full bg-gray-100 text-gray-400 text-[11px] font-medium"
-                      title="Không thể hủy đơn khi đã đến hoặc qua ngày nhận phòng"
+                      title={
+                        pastCheckOut
+                          ? "Đơn đặt phòng đã đến hoặc qua ngày trả phòng"
+                          : "Không thể hủy đơn khi đã đến hoặc qua ngày nhận phòng"
+                      }
                     >
-                      Không thể hủy (đã đến hạn)
+                      {pastCheckOut
+                        ? b.status === "confirmed"
+                          ? "Đã hoàn tất"
+                          : "Đã quá hạn"
+                        : "Không thể hủy (đã đến hạn)"}
                     </span>
                   )
                 )}
@@ -879,7 +891,7 @@ const MyBookings = () => {
               <p className="text-xs font-bold uppercase tracking-wider text-amber-600 mb-1">
                 Đánh giá trải nghiệm lưu trú
               </p>
-              <h3 className="text-xl font-bold font-playfair text-gray-900">
+              <h3 className="text-xl font-bold text-gray-900">
                 {reviewModalBooking.hotel?.name || "Homestay"}
               </h3>
               <p className="text-xs text-gray-500 mt-1">

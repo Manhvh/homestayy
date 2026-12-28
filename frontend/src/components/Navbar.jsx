@@ -1,327 +1,321 @@
-import React, { useEffect, useState } from "react";
-import { assets, cities } from "../assets/assets.js";
+import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAppContext } from "../context/AppContext.jsx";
 import UserMenu from "./UserMenu.jsx";
+import BrandLogo from "./BrandLogo.jsx";
+
+const SERVICE_TABS = [
+  {
+    name: "Trang chủ",
+    path: "/",
+    icon: (
+      <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5V19m0-4h18m0 4v-5a3 3 0 00-3-3H6a3 3 0 00-3 3m4-7h10a2 2 0 012 2v2H5V9a2 2 0 012-2z" />
+      </svg>
+    ),
+  },
+  {
+    name: "Phòng & Homestay",
+    path: "/rooms",
+    icon: (
+      <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+      </svg>
+    ),
+  },
+  {
+    name: "Trải nghiệm",
+    path: "/experience",
+    icon: (
+      <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+    ),
+  },
+  {
+    name: "Cẩm nang du lịch",
+    path: "/blog",
+    icon: (
+      <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+    ),
+  },
+  {
+    name: "Giới thiệu",
+    path: "/about",
+    icon: (
+      <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+      </svg>
+    ),
+  },
+];
 
 const Navbar = () => {
-  const navLinks = [
-    { name: "Trang chủ", path: "/" },
-    { name: "Khách sạn & Phòng", path: "/rooms" },
-    { name: "Trải nghiệm", path: "/experience" },
-    { name: "Giới thiệu", path: "/about" },
-  ];
-
-  const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-
   const location = useLocation();
+  const {
+    user,
+    isOwner,
+    isAdmin,
+    navigate,
+    openLoginModal,
+    openRegisterModal,
+    setShowHotelRegistration,
+  } = useAppContext();
 
-  const { user, navigate, openLoginModal, cities: dynamicCities } = useAppContext();
-  const availableCities = dynamicCities && dynamicCities.length > 0 ? dynamicCities : cities;
-
-  // Effect to handle scroll event and change navbar style
-  useEffect(() => {
-    if (location.pathname !== "/") {
-      setIsScrolled(true);
-      return;
+  const handleListProperty = () => {
+    if (isAdmin) {
+      navigate("/admin");
+    } else if (isOwner) {
+      navigate("/owner-dashboard");
+    } else if (user) {
+      setShowHotelRegistration(true);
     } else {
-      setIsScrolled(false);
-    }
-
-    setIsScrolled(prev => location.pathname !== "/" ? true : prev);
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 10);
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [location.pathname]);
-
-  // Handle search functionality
-  const handleSearch = (e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/rooms?destination=${encodeURIComponent(searchQuery.trim())}`);
-      setIsSearchOpen(false);
-      setSearchQuery("");
+      navigate("/host-partners");
     }
   };
 
-  // Close search when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (event) => {
-      if (isSearchOpen && !event.target.closest('.search-container')) {
-        setIsSearchOpen(false);
-      }
-    };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, [isSearchOpen]);
-
   return (
-    <nav className={`fixed top-0 left-0  w-full flex items-center justify-between px-4 md:px-16 lg:px-24 xl:px-32 transition-all duration-500 z-50 
-      ${isScrolled
-        ? "bg-white/80 shadow-md text-gray-700 backdrop-blur-lg py-3 md:py-4"
-        : "py-4 md:py-6"
-      }`}>
-      {/* Logo */}
-      <Link to="/" className="flex items-center">
-        <img
-          src={assets.logo}
-          alt="HomeStay Logo"
-          className={`h-12 md:h-14 lg:h-16 transition-all duration-300 ${isScrolled && "invert opacity-90"}`} />
-      </Link>
+    <header className="w-full bg-[#003B95] text-white relative z-40">
+      {/* Row 1: Utility & Auth Bar (Booking.com layout) */}
+      <div className="max-w-[1140px] mx-auto px-4 pt-3 pb-2 flex items-center justify-between gap-3">
+        {/* Brand Wordmark + Custom Logo */}
+        <Link
+          to="/"
+          onClick={() => window.scrollTo(0, 0)}
+          className="inline-flex items-center hover:opacity-95 transition-opacity shrink-0"
+          aria-label="ManhVHomestay Trang chủ"
+        >
+          <BrandLogo variant="light" />
+        </Link>
 
-      {/* Desktop Nav */}
-      <div className="hidden md:flex items-center gap-2 lg:gap-4">
-        {navLinks.map((link, i) => {
-          const isActive = location.pathname === link.path;
-          return (
-            <Link
-              key={i}
-              to={link.path}
-              className={`group relative px-4 py-2 rounded-lg font-medium transition-all duration-300 ${
-                isScrolled
-                  ? isActive
-                    ? "text-blue-600 bg-blue-50 font-semibold"
-                    : "text-gray-700 hover:text-blue-600 hover:bg-blue-50"
-                  : isActive
-                  ? "text-blue-200 bg-white/15 font-semibold"
-                  : "text-white hover:text-blue-200 hover:bg-white/10"
-              }`}
-            >
-              {link.name}
-              <div
-                className={`absolute bottom-0 left-0 h-0.5 transition-all duration-300 ${
-                  isActive ? "w-full" : "w-0 group-hover:w-full"
-                } ${isScrolled ? "bg-blue-600" : "bg-blue-200"}`}
-              />
-            </Link>
-          );
-        })}
-      </div>
-
-      {/* Desktop Right */}
-      <div className="hidden md:flex items-center gap-4">
-        {/* Search Button */}
-        <div className="relative search-container">
-          <button
-            onClick={() => setIsSearchOpen(!isSearchOpen)}
-            className={`group relative p-2 rounded-lg transition-all duration-300 ${
-              isScrolled 
-                ? "hover:bg-blue-50 text-gray-700" 
-                : "hover:bg-white/20 text-white"
-            }`}
+        {/* Desktop Right Utilities */}
+        <div className="hidden md:flex items-center gap-1.5 lg:gap-2">
+          {/* Currency */}
+          <span
+            className="px-2.5 py-2 rounded-[4px] text-sm font-semibold text-white/95 hover:bg-white/10 transition cursor-default"
+            title="Đơn vị tiền tệ: Việt Nam Đồng"
           >
-            <img
-              src={assets.searchIcon}
-              alt="search"
-              className={`h-6 w-6 transition-all duration-300 ${isScrolled && "invert"}`} 
-            />
+            VND
+          </span>
+
+          {/* Vietnam Flag Circle */}
+          <span
+            className="w-9 h-9 rounded-full hover:bg-white/10 transition flex items-center justify-center cursor-default"
+            title="Tiếng Việt (Việt Nam)"
+          >
+            <svg width="22" height="22" viewBox="0 0 24 24" className="rounded-full shadow-xs" aria-hidden="true">
+              <circle cx="12" cy="12" r="12" fill="#DA251D" />
+              <path
+                d="M12 5.4l1.68 5.17h5.44l-4.4 3.2 1.68 5.18L12 15.75l-4.4 3.2 1.68-5.18-4.4-3.2h5.44L12 5.4z"
+                fill="#FFFF00"
+              />
+            </svg>
+          </span>
+
+          {/* Help Center (?) */}
+          <Link
+            to="/help-center"
+            title="Trung tâm trợ giúp khách hàng"
+            className="w-9 h-9 rounded-full hover:bg-white/10 transition flex items-center justify-center text-white"
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={1.9} viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </Link>
+
+          {/* List your property */}
+          <button
+            type="button"
+            onClick={handleListProperty}
+            className="px-3 py-2 rounded-[4px] text-sm font-semibold text-white hover:bg-white/10 transition cursor-pointer whitespace-nowrap"
+          >
+            {isOwner ? "Kênh Chủ nhà" : "Đăng ký Homestay"}
           </button>
 
-          {/* Search Dropdown */}
-          {isSearchOpen && (
-            <div className="absolute top-full right-0 mt-2 w-80 bg-white rounded-xl shadow-2xl border border-gray-200 p-4 z-50">
-              <form onSubmit={handleSearch} className="space-y-4">
-                <div>
-                  <label className="block text-sm font-semibold text-gray-700 mb-2">
-                    Tìm Homestay theo thành phố
-                  </label>
-                  <input
-                    type="text"
-                    list="navbar-cities"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Nhập tên thành phố..."
-                    className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-                    autoFocus
-                  />
-                  <datalist id="navbar-cities">
-                    {availableCities.map((city, index) => (
-                      <option value={city} key={index} />
-                    ))}
-                  </datalist>
-                </div>
-                <button
-                  type="submit"
-                  className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all duration-300 cursor-pointer"
-                >
-                  Tìm kiếm Homestay
-                </button>
-              </form>
-              
-              {/* Popular Cities */}
-              <div className="mt-4 pt-4 border-t border-gray-200">
-                <p className="text-sm font-semibold text-gray-700 mb-2">Điểm đến phổ biến</p>
-                <div className="flex flex-wrap gap-2">
-                  {availableCities.slice(0, 6).map((city, index) => (
-                    <button
-                      key={index}
-                      onClick={() => {
-                        setSearchQuery(city);
-                        navigate(`/rooms?destination=${encodeURIComponent(city)}`);
-                        setIsSearchOpen(false);
-                        setSearchQuery("");
-                      }}
-                      className="px-3 py-1 text-xs bg-gray-100 hover:bg-blue-100 text-gray-700 rounded-full transition-all duration-200 cursor-pointer"
-                    >
-                      {city}
-                    </button>
-                  ))}
-                </div>
-              </div>
+          {/* Auth Buttons or User Menu */}
+          {user ? (
+            <div className="ml-1">
+              <UserMenu />
+            </div>
+          ) : (
+            <div className="flex items-center gap-2 ml-1">
+              <button
+                type="button"
+                onClick={openRegisterModal}
+                className="px-3.5 py-1.5 text-sm font-semibold rounded-[4px] bg-white text-[#006CE4] hover:bg-[#F0F6FF] border border-[#006CE4] transition cursor-pointer"
+              >
+                Đăng ký
+              </button>
+              <button
+                type="button"
+                onClick={openLoginModal}
+                className="px-3.5 py-1.5 text-sm font-semibold rounded-[4px] bg-white text-[#006CE4] hover:bg-[#F0F6FF] border border-[#006CE4] transition cursor-pointer"
+              >
+                Đăng nhập
+              </button>
             </div>
           )}
         </div>
-        {/* here if user is logged in, show UserButton, otherwise show Login button the user button will show the user profile and logout option */}
-        {user ? (
-          <UserMenu />
-        ) : (
-          <button
-            onClick={openLoginModal}
-            className={`group relative px-8 py-3 text-sm font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 cursor-pointer ${
-              isScrolled 
-                ? "bg-gradient-to-r from-gray-800 to-gray-900 text-white shadow-lg hover:shadow-xl" 
-                : "bg-white/20 backdrop-blur-sm text-white border border-white/30 hover:bg-white/30"
-            }`}>
-            <span className="flex items-center gap-2">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-              </svg>
+
+        {/* Mobile Right Controls */}
+        <div className="flex md:hidden items-center gap-2">
+          {user ? (
+            <UserMenu />
+          ) : (
+            <button
+              type="button"
+              onClick={openLoginModal}
+              className="px-3 py-1.5 text-xs font-semibold rounded-[4px] bg-white text-[#006CE4] hover:bg-[#F0F6FF] transition cursor-pointer"
+            >
               Đăng nhập
-            </span>
-          </button>
-        )}
-      </div>
-
-      {/* Mobile Menu Button */}
-      <div className="flex items-center gap-3 md:hidden search-container">
-        {/* Mobile Search Button */}
-        <button
-          onClick={() => setIsSearchOpen(!isSearchOpen)}
-          className={`p-2 rounded-lg transition-all duration-300 ${
-            isScrolled 
-              ? "hover:bg-blue-50 text-gray-700" 
-              : "hover:bg-white/20 text-white"
-          }`}
-        >
-          <img
-            src={assets.searchIcon}
-            alt="search"
-            className={`h-6 w-6 transition-all duration-300 ${isScrolled && "invert"}`} 
-          />
-        </button>
-
-        {user && <UserMenu />}
-        <img
-          onClick={() => setIsMenuOpen(!isMenuOpen)}
-          src={assets.menuIcon}
-          alt="menu-icon"
-          className={`${isScrolled ? "invert" : ""} h-5 w-5 cursor-pointer`} />
-      </div>
-
-      {/* Mobile Menu */}
-      <div
-        className={`fixed top-0 left-0 w-full h-screen bg-white text-base flex flex-col md:hidden items-center justify-center gap-6 font-medium text-gray-800 transition-all duration-500 ${isMenuOpen ? "translate-x-0" : "-translate-x-full"
-          }`}>
-        <button
-          className="absolute top-4 right-4"
-          onClick={() => setIsMenuOpen(false)}>
-          <img src={assets.closeIcon} alt="close-menu" className="h-8" />
-        </button>
-
-        {navLinks.map((link, i) => (
-          <Link key={i} to={link.path} onClick={() => setIsMenuOpen(false)}
-            className="group relative px-6 py-3 text-lg font-medium rounded-xl transition-all duration-300 hover:bg-blue-50 hover:text-blue-600">
-            {link.name}
-            <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full" />
-          </Link>
-        ))}
-
-        {!user && (
+            </button>
+          )}
           <button
-            onClick={() => {
-              openLoginModal();
-              setIsMenuOpen(false);
-            }}
-            className="group relative px-8 py-3 text-sm font-semibold rounded-xl transition-all duration-300 transform hover:scale-105 bg-gradient-to-r from-gray-800 to-gray-900 text-white shadow-lg cursor-pointer">
-            <span className="flex items-center gap-2">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
-              </svg>
-              Đăng nhập
-            </span>
+            type="button"
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            className="p-2 rounded-[4px] hover:bg-white/10 text-white transition cursor-pointer"
+            aria-label="Mở menu điều hướng"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+              {isMenuOpen ? (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
           </button>
-        )}
+        </div>
       </div>
 
-      {/* Mobile Search Modal */}
-      {isSearchOpen && (
-        <div className="fixed inset-0 bg-black/50 z-50 md:hidden search-container">
-          <div className="bg-white m-4 rounded-xl p-6 mt-20">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-800">Tìm kiếm Homestay</h3>
-              <button
-                onClick={() => setIsSearchOpen(false)}
-                className="p-2 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+      {/* Row 2: Booking.com Pill Navigation Tabs */}
+      <nav className="max-w-[1140px] mx-auto px-4 pb-3.5 pt-1">
+        <div className="flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-0.5">
+          {SERVICE_TABS.map((tab) => {
+            const isActive =
+              tab.path === "/"
+                ? location.pathname === "/"
+                : location.pathname.startsWith(tab.path);
+            return (
+              <Link
+                key={tab.path}
+                to={tab.path}
+                className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-medium whitespace-nowrap transition-colors ${
+                  isActive
+                    ? "border border-white bg-white/15 text-white"
+                    : "border border-transparent text-white/95 hover:bg-white/10"
+                }`}
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                {tab.icon}
+                <span>{tab.name}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Mobile Drawer Menu */}
+      {isMenuOpen && (
+        <div className="fixed inset-0 z-50 md:hidden bg-black/50" onClick={() => setIsMenuOpen(false)}>
+          <div
+            className="w-72 max-w-[85vw] h-full bg-white text-[#1A1A1A] shadow-2xl flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="bg-[#003B95] px-4 py-4 flex items-center justify-between">
+              <BrandLogo variant="light" />
+              <button
+                type="button"
+                onClick={() => setIsMenuOpen(false)}
+                className="p-1.5 rounded-[4px] text-white hover:bg-white/15 cursor-pointer"
+                aria-label="Đóng menu"
+              >
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
-            
-            <form onSubmit={handleSearch} className="space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Tìm theo thành phố
-                </label>
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Nhập tên thành phố..."
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none"
-                  autoFocus
-                />
-              </div>
-              <button
-                type="submit"
-                className="w-full bg-gradient-to-r from-blue-600 to-purple-600 text-white py-3 rounded-lg font-semibold hover:from-blue-700 hover:to-purple-700 transition-all duration-300 cursor-pointer"
-              >
-                Tìm kiếm Homestay
-              </button>
-            </form>
-            
-            {/* Popular Cities */}
-            <div className="mt-4 pt-4 border-t border-gray-200">
-              <p className="text-sm font-semibold text-gray-700 mb-2">Điểm đến phổ biến</p>
-              <div className="flex flex-wrap gap-2">
-                {cities.slice(0, 6).map((city, index) => (
-                  <button
-                    key={index}
-                    onClick={() => {
-                      setSearchQuery(city);
-                      navigate(`/rooms?destination=${encodeURIComponent(city)}`);
-                      setIsSearchOpen(false);
-                      setSearchQuery("");
-                    }}
-                    className="px-3 py-1 text-xs bg-gray-100 hover:bg-blue-100 text-gray-700 rounded-full transition-all duration-200 cursor-pointer"
+
+            <div className="flex-1 overflow-y-auto p-4 space-y-1">
+              {SERVICE_TABS.map((tab) => {
+                const isActive =
+                  tab.path === "/"
+                    ? location.pathname === "/"
+                    : location.pathname.startsWith(tab.path);
+                return (
+                  <Link
+                    key={tab.path}
+                    to={tab.path}
+                    onClick={() => setIsMenuOpen(false)}
+                    className={`flex items-center gap-3 px-3.5 py-3 rounded-[6px] text-sm font-medium transition ${
+                      isActive
+                        ? "bg-[#F0F6FF] text-[#006CE4] font-semibold"
+                        : "text-[#1A1A1A] hover:bg-[#F5F5F5]"
+                    }`}
                   >
-                    {city}
-                  </button>
-                ))}
-              </div>
+                    {tab.icon}
+                    <span>{tab.name}</span>
+                  </Link>
+                );
+              })}
+
+              <hr className="my-3 border-[#E7E7E7]" />
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  handleListProperty();
+                }}
+                className="w-full text-left flex items-center gap-3 px-3.5 py-3 rounded-[6px] text-sm font-semibold text-[#003B95] hover:bg-[#F0F6FF] transition cursor-pointer"
+              >
+                <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>{isOwner ? "Kênh Chủ nhà" : "Đăng ký Homestay"}</span>
+              </button>
+
+              <Link
+                to="/help-center"
+                onClick={() => setIsMenuOpen(false)}
+                className="flex items-center gap-3 px-3.5 py-3 rounded-[6px] text-sm font-medium text-[#1A1A1A] hover:bg-[#F5F5F5] transition"
+              >
+                <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                <span>Trung tâm trợ giúp</span>
+              </Link>
             </div>
+
+            {!user && (
+              <div className="p-4 border-t border-[#E7E7E7] grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    openRegisterModal();
+                  }}
+                  className="py-2.5 text-sm font-semibold rounded-[4px] border border-[#006CE4] text-[#006CE4] hover:bg-[#F0F6FF] cursor-pointer"
+                >
+                  Đăng ký
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    openLoginModal();
+                  }}
+                  className="py-2.5 text-sm font-semibold rounded-[4px] bg-[#006CE4] text-white hover:bg-[#0057B8] cursor-pointer"
+                >
+                  Đăng nhập
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}
-    </nav>
+    </header>
   );
 };
 

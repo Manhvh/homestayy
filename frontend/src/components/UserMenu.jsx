@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useAppContext } from '../context/AppContext';
 
-const UserMenu = () => {
+const UserMenu = ({ tone = 'light' }) => {
   const { user, isOwner, isAdmin, userRole, logout, navigate, openProfileModal } = useAppContext();
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef(null);
 
-  // Close dropdown when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (menuRef.current && !menuRef.current.contains(event.target)) {
@@ -19,86 +18,109 @@ const UserMenu = () => {
 
   if (!user) return null;
 
+  const roleLabel =
+    isAdmin || userRole === 'admin'
+      ? 'Quản trị viên'
+      : isOwner || userRole === 'hotelOwner'
+      ? 'Đối tác chủ nhà'
+      : 'Khách hàng';
+
   const roleBadge = () => {
     if (isAdmin || userRole === 'admin') {
-      return <span className="text-[10px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.5 rounded">Admin</span>;
+      return <span className="text-[10px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.5 rounded-[3px]">Admin</span>;
     }
     if (isOwner || userRole === 'hotelOwner') {
-      return <span className="text-[10px] bg-purple-100 text-purple-700 font-bold px-1.5 py-0.5 rounded">Chủ nhà</span>;
+      return <span className="text-[10px] bg-[#F0F6FF] text-[#003B95] font-bold px-1.5 py-0.5 rounded-[3px]">Chủ nhà</span>;
     }
-    return <span className="text-[10px] bg-blue-100 text-blue-700 font-bold px-1.5 py-0.5 rounded">Khách hàng</span>;
+    return <span className="text-[10px] bg-[#003B95] text-[#FFB700] font-bold px-1.5 py-0.5 rounded-[3px]">Genius</span>;
   };
 
   const avatarUrl = user.image || `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(user.username || 'User')}`;
+  const isLightText = tone === 'light';
 
   return (
     <div className="relative" ref={menuRef}>
-      {/* Trigger Button */}
+      {/* Booking.com style account trigger pill */}
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2.5 p-1 rounded-full hover:ring-2 hover:ring-blue-400 transition-all cursor-pointer bg-white/10 backdrop-blur-xs"
+        className={`flex items-center gap-2.5 px-2 py-1.5 rounded-[6px] transition cursor-pointer ${
+          isLightText
+            ? 'hover:bg-white/10 text-white'
+            : 'hover:bg-[#F5F5F5] text-[#1A1A1A]'
+        }`}
       >
         <img
           src={avatarUrl}
           alt={user.username || 'Avatar'}
-          className="w-9 h-9 rounded-full object-cover border-2 border-white shadow-sm"
+          className="w-8 h-8 rounded-full object-cover border-2 border-[#FFB700] shrink-0"
         />
+        <div className="hidden lg:flex flex-col items-start text-left leading-tight">
+          <span className="text-xs font-bold max-w-[130px] truncate">
+            {user.username || 'Tài khoản'}
+          </span>
+          <span className={`text-[11px] font-medium ${isLightText ? 'text-[#FFB700]' : 'text-[#006CE4]'}`}>
+            {roleLabel}
+          </span>
+        </div>
       </button>
 
       {/* Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2.5 w-64 bg-white rounded-2xl shadow-2xl border border-gray-100 py-2 z-50 animate-fadeIn text-gray-800">
-          {/* User Info Header */}
-          <div className="px-4 py-3 border-b border-gray-100 bg-gray-50/50">
-            <div className="flex items-center justify-between mb-1">
-              <p className="font-bold text-sm text-gray-900 truncate">{user.username || 'Người dùng'}</p>
+        <div className="absolute right-0 mt-2 w-64 bg-white rounded-[8px] shadow-[0_8px_28px_rgba(0,0,0,0.16)] border border-[#E7E7E7] py-2 z-50 text-[#1A1A1A]">
+          <div className="px-4 py-3 border-b border-[#E7E7E7] bg-[#F5F5F5]/70">
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <p className="font-bold text-sm text-[#1A1A1A] truncate">{user.username || 'Người dùng'}</p>
               {roleBadge()}
             </div>
-            <p className="text-xs text-gray-500 truncate">{user.email}</p>
+            <p className="text-xs text-[#595959] truncate">{user.email}</p>
             {user.phone ? (
-              <p className="text-xs text-blue-600 mt-1 truncate font-medium">SĐT: {user.phone}</p>
+              <p className="text-xs text-[#006CE4] mt-1 truncate font-medium">SĐT: {user.phone}</p>
             ) : (
               <button
+                type="button"
                 onClick={() => {
                   openProfileModal();
                   setIsOpen(false);
                 }}
-                className="text-[11px] text-amber-600 hover:text-amber-700 hover:underline mt-1 block text-left font-medium cursor-pointer"
+                className="text-[11px] text-[#006CE4] hover:underline mt-1 block text-left font-medium cursor-pointer"
               >
                 + Thêm số điện thoại
               </button>
             )}
           </div>
 
-          {/* Menu Items */}
           <div className="py-1 text-sm font-medium">
             <button
+              type="button"
               onClick={() => {
                 navigate('/profile');
                 setIsOpen(false);
               }}
-              className="w-full text-left px-4 py-2.5 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-3 transition cursor-pointer"
+              className="w-full text-left px-4 py-2.5 hover:bg-[#F0F6FF] hover:text-[#006CE4] flex items-center gap-3 transition cursor-pointer"
             >
-              <span>Hồ sơ & Đổi mật khẩu</span>
+              <span>Quản lý tài khoản & Mật khẩu</span>
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 navigate('/my-bookings');
                 setIsOpen(false);
               }}
-              className="w-full text-left px-4 py-2.5 hover:bg-blue-50 hover:text-blue-600 flex items-center gap-3 transition cursor-pointer"
+              className="w-full text-left px-4 py-2.5 hover:bg-[#F0F6FF] hover:text-[#006CE4] flex items-center gap-3 transition cursor-pointer"
             >
-              <span>Lịch sử đặt phòng</span>
+              <span>Đặt chỗ & Chuyến đi</span>
             </button>
 
             {(isOwner || userRole === 'hotelOwner') && (
               <button
+                type="button"
                 onClick={() => {
                   navigate('/owner-dashboard');
                   setIsOpen(false);
                 }}
-                className="w-full text-left px-4 py-2.5 hover:bg-purple-50 hover:text-purple-600 flex items-center gap-3 transition cursor-pointer"
+                className="w-full text-left px-4 py-2.5 hover:bg-[#F0F6FF] hover:text-[#003B95] flex items-center gap-3 transition cursor-pointer font-semibold text-[#003B95]"
               >
                 <span>Kênh Quản trị Homestay</span>
               </button>
@@ -106,20 +128,21 @@ const UserMenu = () => {
 
             {(isAdmin || userRole === 'admin') && (
               <button
+                type="button"
                 onClick={() => {
                   navigate('/admin');
                   setIsOpen(false);
                 }}
-                className="w-full text-left px-4 py-2.5 hover:bg-rose-50 hover:text-rose-600 flex items-center gap-3 transition cursor-pointer"
+                className="w-full text-left px-4 py-2.5 hover:bg-rose-50 hover:text-rose-700 flex items-center gap-3 transition cursor-pointer font-semibold text-rose-600"
               >
-                <span>Bảng điều khiển</span>
+                <span>Cổng Quản trị Admin</span>
               </button>
             )}
           </div>
 
-          {/* Sign Out */}
-          <div className="pt-1 border-t border-gray-100">
+          <div className="pt-1 border-t border-[#E7E7E7]">
             <button
+              type="button"
               onClick={() => {
                 logout();
                 setIsOpen(false);

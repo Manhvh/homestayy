@@ -57,7 +57,7 @@ const VnpayReturn = () => {
 
   if (loading) {
     return (
-      <div className="min-h-[75vh] pt-32 pb-20 px-4 flex flex-col items-center justify-center">
+      <div className="min-h-[75vh] pt-12 pb-20 px-4 flex flex-col items-center justify-center">
         <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
         <p className="mt-4 text-sm font-semibold text-gray-700">
           Đang xác thực chữ ký bảo mật VNPay (HMAC-SHA512)...
@@ -71,7 +71,7 @@ const VnpayReturn = () => {
   const booking = result?.booking || null;
 
   return (
-    <div className="min-h-[80vh] pt-32 pb-20 px-4 flex items-center justify-center bg-gray-50/70">
+    <div className="min-h-[80vh] pt-12 pb-20 px-4 flex items-center justify-center bg-[#F5F5F5]">
       <div className="w-full max-w-xl bg-white rounded-3xl shadow-xl border border-gray-200 overflow-hidden">
         {/* Top Banner */}
         <div
@@ -84,7 +84,7 @@ const VnpayReturn = () => {
           <div className="w-16 h-16 mx-auto rounded-full bg-white/20 backdrop-blur-xs flex items-center justify-center text-3xl font-bold mb-3">
             {isSuccess ? "✓" : "✕"}
           </div>
-          <h1 className="text-2xl font-bold font-playfair">
+          <h1 className="text-2xl font-bold">
             {isSuccess ? "Thanh Toán VNPay Thành Công!" : "Thanh Toán Chưa Hoàn Tất"}
           </h1>
           <p className="text-sm text-white/90 mt-1.5">{result?.message}</p>

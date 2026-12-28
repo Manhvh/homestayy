@@ -7,6 +7,7 @@ import {
     getAllHotels,
     updateHotelStatus,
     getAdminStats,
+    getHotelRevenueStats,
 } from "../controllers/adminController.js";
 
 const adminRouter = express.Router();
@@ -14,6 +15,7 @@ const adminRouter = express.Router();
 adminRouter.use(protect, adminProtect);
 
 adminRouter.get("/stats", getAdminStats);
+adminRouter.get("/revenue", getHotelRevenueStats);
 adminRouter.get("/users", getAllUsers);
 adminRouter.put("/users/:id/role", updateUserRole);
 adminRouter.put("/users/:id/status", toggleUserBlock);

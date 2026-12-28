@@ -1,12 +1,19 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
-import Title from "../../components/Title";
 import Pagination from "../../components/Pagination";
 import RevenueChart from "../../components/RevenueChart";
-import { assets } from "../../assets/assets";
+import { TailAdminKpiCard, TailAdminTargetGauge } from "../../components/dashboard/TailAdminWidgets";
 import { useAppContext } from "../../context/AppContext";
 import { downloadCsv } from "../../utils/csvExport";
+import { isBookingPastCheckOut } from "../../utils/formatters";
 
 const PAGE_SIZE = 10;
+
+const formatCompactMoney = (val) => {
+  const n = Number(val) || 0;
+  if (n >= 1_000_000_000) return `${(n / 1_000_000_000).toFixed(2)} tỷ`;
+  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)} tr`;
+  return n.toLocaleString("vi-VN");
+};
 
 const Dashboard = () => {
   const { currency, user, getToken, toast, axios } = useAppContext();
@@ -16,6 +23,9 @@ const Dashboard = () => {
     totalBookings: 0,
     confirmedBookings: 0,
     totalRevenue: 0,
+    commissionRate: 0.3,
+    platformCommission: 0,
+    ownerRevenue: 0,
     paidRevenue: 0,
     monthlyRevenue: [],
   });
@@ -24,7 +34,6 @@ const Dashboard = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [actionBookingId, setActionBookingId] = useState(null);
 
-  // Filter states: bookingCode, tên người dùng, SĐT người đăng ký
   const [filterBookingCode, setFilterBookingCode] = useState("");
   const [filterUsername, setFilterUsername] = useState("");
   const [filterPhone, setFilterPhone] = useState("");
@@ -45,6 +54,9 @@ const Dashboard = () => {
           totalBookings: data.dashboardData?.totalBookings || 0,
           confirmedBookings: data.dashboardData?.confirmedBookings || 0,
           totalRevenue: data.dashboardData?.totalRevenue || 0,
+          commissionRate: data.dashboardData?.commissionRate ?? 0.3,
+          platformCommission: data.dashboardData?.platformCommission || 0,
+          ownerRevenue: data.dashboardData?.ownerRevenue || 0,
           paidRevenue: data.dashboardData?.paidRevenue || 0,
           monthlyRevenue: data.dashboardData?.monthlyRevenue || [],
         });
@@ -58,7 +70,6 @@ const Dashboard = () => {
     }
   }, [axios, getToken, toast]);
 
-  // Partner Approve or Cancel booking
   const handleUpdateStatus = async (bookingId, status) => {
     if (isLoading) return;
     try {
@@ -68,9 +79,7 @@ const Dashboard = () => {
       const { data } = await axios.put(
         `/api/bookings/${bookingId}/status`,
         { status },
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       if (data.success) {
@@ -78,16 +87,17 @@ const Dashboard = () => {
         fetchDashboardData();
       } else {
         toast.error(data.message);
+        fetchDashboardData();
       }
     } catch (error) {
       toast.error(error.response?.data?.message || error.message);
+      fetchDashboardData();
     } finally {
       setIsLoading(false);
       setActionBookingId(null);
     }
   };
 
-  // Confirm VNPay refund for cancelled paid booking
   const handleMarkRefunded = async (bookingId) => {
     if (isLoading) return;
     if (!window.confirm("Xác nhận đã hoàn tiền VNPay cho đơn đặt phòng này?")) return;
@@ -98,9 +108,7 @@ const Dashboard = () => {
       const { data } = await axios.put(
         `/api/bookings/${bookingId}/refund`,
         {},
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       if (data.success) {
@@ -108,16 +116,17 @@ const Dashboard = () => {
         fetchDashboardData();
       } else {
         toast.error(data.message);
+        fetchDashboardData();
       }
     } catch (error) {
       toast.error(error.response?.data?.message || error.message);
+      fetchDashboardData();
     } finally {
       setIsLoading(false);
       setActionBookingId(null);
     }
   };
 
-  // Send confirmation email to customer & update isSendMail = true
   const handleSendMail = async (bookingId) => {
     if (isLoading) return;
     try {
@@ -127,9 +136,7 @@ const Dashboard = () => {
       const { data } = await axios.post(
         `/api/bookings/${bookingId}/send-mail`,
         {},
-        {
-          headers: { Authorization: `Bearer ${token}` },
-        }
+        { headers: { Authorization: `Bearer ${token}` } }
       );
 
       if (data.success) {
@@ -137,9 +144,11 @@ const Dashboard = () => {
         fetchDashboardData();
       } else {
         toast.error(data.message);
+        fetchDashboardData();
       }
     } catch (error) {
       toast.error(error.response?.data?.message || error.message);
+      fetchDashboardData();
     } finally {
       setIsLoading(false);
       setActionBookingId(null);
@@ -153,6 +162,10 @@ const Dashboard = () => {
   }, [user, fetchDashboardData]);
 
   const pendingCount = dashboardData.bookings.filter((b) => b.status === "pending").length;
+  const confirmRate =
+    dashboardData.totalBookings > 0
+      ? (dashboardData.confirmedBookings / dashboardData.totalBookings) * 100
+      : 0;
 
   const hasActiveFilter =
     filterBookingCode.trim() !== "" ||
@@ -167,7 +180,6 @@ const Dashboard = () => {
     setFilterStatus("all");
   };
 
-  // Filtered bookings list by bookingCode, username, phone, status
   const filteredBookings = useMemo(() => {
     const codeQuery = filterBookingCode.trim().replace(/^#/, "").toLowerCase();
     const nameQuery = filterUsername.trim().toLowerCase();
@@ -178,18 +190,10 @@ const Dashboard = () => {
       const itemName = String(item.user?.username || "").toLowerCase();
       const itemPhone = String(item.user?.phone || "").toLowerCase();
 
-      if (codeQuery && !itemCode.includes(codeQuery)) {
-        return false;
-      }
-      if (nameQuery && !itemName.includes(nameQuery)) {
-        return false;
-      }
-      if (phoneQuery && !itemPhone.includes(phoneQuery)) {
-        return false;
-      }
-      if (filterStatus !== "all" && item.status !== filterStatus) {
-        return false;
-      }
+      if (codeQuery && !itemCode.includes(codeQuery)) return false;
+      if (nameQuery && !itemName.includes(nameQuery)) return false;
+      if (phoneQuery && !itemPhone.includes(phoneQuery)) return false;
+      if (filterStatus !== "all" && item.status !== filterStatus) return false;
       return true;
     });
   }, [dashboardData.bookings, filterBookingCode, filterUsername, filterPhone, filterStatus]);
@@ -203,7 +207,8 @@ const Dashboard = () => {
     return filteredBookings.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredBookings, currentPage]);
 
-  // Export CSV Report for Homestay Owner
+  const commissionPct = Math.round((dashboardData.commissionRate ?? 0.3) * 100);
+
   const handleExportCsv = () => {
     const todayStr = new Date().toISOString().split("T")[0];
     const headers = [
@@ -216,6 +221,8 @@ const Dashboard = () => {
       "Ngày nhận phòng",
       "Ngày trả phòng",
       `Tổng tiền (${currency})`,
+      `Phí sàn ${commissionPct}% (${currency})`,
+      `Thực nhận (${currency})`,
       "Trạng thái đơn",
       "Phương thức thanh toán",
       "Trạng thái thanh toán",
@@ -223,22 +230,29 @@ const Dashboard = () => {
       "Ngày đặt",
     ];
 
-    const rows = filteredBookings.map((b) => [
-      `#${b.bookingCode || b.id}`,
-      b.user?.username || "Khách hàng",
-      b.user?.email || "",
-      b.user?.phone || "",
-      b.room?.roomType || "Phòng tiêu chuẩn",
-      b.guests || 1,
-      b.checkInDate ? new Date(b.checkInDate).toLocaleDateString("vi-VN") : "",
-      b.checkOutDate ? new Date(b.checkOutDate).toLocaleDateString("vi-VN") : "",
-      Number(b.totalPrice) || 0,
-      b.status === "confirmed" ? "Đã duyệt" : b.status === "cancelled" ? "Đã hủy" : "Chờ duyệt",
-      b.paymentMethod === "VNPay" ? "Thanh toán trực tuyến VNPay" : "Thanh toán tại Homestay",
-      b.isPaid ? "Đã thanh toán" : "Chưa thanh toán",
-      b.transactionRef || "",
-      b.createdAt ? new Date(b.createdAt).toLocaleString("vi-VN") : "",
-    ]);
+    const rows = filteredBookings.map((b) => {
+      const total = Number(b.totalPrice) || 0;
+      const fee = b.status === "confirmed" ? Math.round(total * dashboardData.commissionRate) : 0;
+      const net = b.status === "confirmed" ? total - fee : 0;
+      return [
+        `#${b.bookingCode || b.id}`,
+        b.user?.username || "Khách hàng",
+        b.user?.email || "",
+        b.user?.phone || "",
+        b.room?.roomType || "Phòng tiêu chuẩn",
+        b.guests || 1,
+        b.checkInDate ? new Date(b.checkInDate).toLocaleDateString("vi-VN") : "",
+        b.checkOutDate ? new Date(b.checkOutDate).toLocaleDateString("vi-VN") : "",
+        total,
+        fee,
+        net,
+        b.status === "confirmed" ? "Đã duyệt" : b.status === "cancelled" ? "Đã hủy" : "Chờ duyệt",
+        b.paymentMethod === "VNPay" ? "Thanh toán trực tuyến VNPay" : "Thanh toán tại Homestay",
+        b.isPaid ? "Đã thanh toán" : "Chưa thanh toán",
+        b.transactionRef || "",
+        b.createdAt ? new Date(b.createdAt).toLocaleString("vi-VN") : "",
+      ];
+    });
 
     downloadCsv({
       filename: `bao-cao-homestay-${todayStr}.csv`,
@@ -249,374 +263,386 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="space-y-8 pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <Title
-          align="left"
-          font="outfit"
-          title="Bảng Điều Khiển"
-          subTitle="Quản lý danh mục phòng, duyệt đơn đặt phòng từ khách hàng và theo dõi doanh thu 6 tháng gần nhất theo thời gian thực."
-        />
-        <button
-          type="button"
-          onClick={handleExportCsv}
-          className="self-start sm:self-end inline-flex items-center gap-1.5 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl shadow-sm transition cursor-pointer whitespace-nowrap"
-        >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+    <div className="space-y-6 pb-8">
+      {/* TailAdmin 12-Column Top Grid */}
+      <div className="grid grid-cols-12 gap-4 md:gap-6">
+        {/* Left 7 Columns: 2x2 TailAdmin KPI Cards + 6-Month Revenue Chart */}
+        <div className="col-span-12 space-y-6 xl:col-span-7">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:gap-6">
+            <TailAdminKpiCard
+              label="Tổng đơn đặt phòng"
+              value={dashboardData.totalBookings}
+              subtext={`${dashboardData.confirmedBookings} đơn đã xác nhận`}
+              badgeText="Homestay"
+              badgeTone="brand"
+              icon={
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                </svg>
+              }
             />
-          </svg>
-          <span>Xuất báo cáo CSV</span>
-        </button>
+
+            <TailAdminKpiCard
+              label="Đơn chờ duyệt"
+              value={pendingCount}
+              subtext="Cần chủ nhà xác nhận sớm"
+              badgeText={pendingCount > 0 ? "Cần xử lý" : "Đã xong"}
+              badgeTone={pendingCount > 0 ? "warning" : "success"}
+              icon={
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              }
+            />
+
+            <TailAdminKpiCard
+              label={`Thực nhận (sau phí sàn ${commissionPct}%)`}
+              value={`${formatCompactMoney(dashboardData.ownerRevenue)} ${currency}`}
+              subtext={`Doanh thu ${formatCompactMoney(dashboardData.totalRevenue)} · Phí sàn ${formatCompactMoney(dashboardData.platformCommission)} ${currency}`}
+              badgeText="Thực nhận"
+              badgeTone="success"
+              icon={
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              }
+            />
+
+            <TailAdminKpiCard
+              label="Đã thu qua VNPay"
+              value={`${formatCompactMoney(dashboardData.paidRevenue)} ${currency}`}
+              subtext="Thanh toán trực tuyến xác thực"
+              badgeText="VNPay"
+              badgeTone="success"
+              icon={
+                <svg className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth={1.6} viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                </svg>
+              }
+            />
+          </div>
+
+          <RevenueChart
+            data={dashboardData.monthlyRevenue}
+            currency={currency}
+            title="Doanh thu Homestay (6 tháng gần nhất)"
+            subtitle="Thống kê doanh thu các đơn đã xác nhận và tỷ trọng VNPay theo từng tháng"
+            onExportCsv={handleExportCsv}
+            exportLabel="Xuất CSV"
+          />
+        </div>
+
+        {/* Right 5 Columns: TailAdmin 2-Tone Performance Target Gauge */}
+        <div className="col-span-12 xl:col-span-5">
+          <TailAdminTargetGauge
+            title="Hiệu suất xác nhận đơn"
+            subtitle="Tỷ lệ đơn đặt phòng được phê duyệt trên tổng lượt đặt"
+            percentage={confirmRate}
+            badgeText={`${dashboardData.confirmedBookings} / ${dashboardData.totalBookings} đơn`}
+            caption={`Bạn đã ghi nhận ${Number(dashboardData.totalRevenue).toLocaleString("vi-VN")} ${currency} doanh thu từ các đơn đã xác nhận, trong đó ${Number(dashboardData.paidRevenue).toLocaleString("vi-VN")} ${currency} đã thanh toán trực tuyến qua VNPay. Sau khi trừ phí sàn ${commissionPct}% (${Number(dashboardData.platformCommission).toLocaleString("vi-VN")} ${currency}), bạn thực nhận ${Number(dashboardData.ownerRevenue).toLocaleString("vi-VN")} ${currency}.`}
+            metrics={[
+              {
+                label: "Thực nhận",
+                value: `${formatCompactMoney(dashboardData.ownerRevenue)} đ`,
+                tone: "success",
+              },
+              {
+                label: `Phí sàn (${commissionPct}%)`,
+                value: `${formatCompactMoney(dashboardData.platformCommission)} đ`,
+                tone: "default",
+              },
+              {
+                label: "Chờ duyệt",
+                value: `${pendingCount} đơn`,
+                tone: "brand",
+              },
+            ]}
+          />
+        </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-blue-50 border border-blue-200 rounded-xl p-5 flex items-center">
-          <img src={assets.totalBookingIcon} alt="total-booking" className="h-10 w-10 mr-4" />
+      {/* TailAdmin Recent Orders Table Card */}
+      <div className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
+        {/* Card Header */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 pt-5 pb-4 sm:px-6">
           <div>
-            <p className="text-gray-500 text-xs uppercase font-semibold">Tổng số đơn đặt</p>
-            <p className="text-2xl font-bold text-gray-900">{dashboardData.totalBookings}</p>
-            <p className="text-[11px] text-blue-700 mt-0.5">
-              {dashboardData.confirmedBookings} đơn đã xác nhận
-            </p>
-          </div>
-        </div>
-
-        <div className="bg-green-50 border border-green-200 rounded-xl p-5 flex items-center">
-          <img src={assets.totalRevenueIcon} alt="total-revenue" className="h-10 w-10 mr-4" />
-          <div>
-            <p className="text-gray-500 text-xs uppercase font-semibold">Doanh thu (Đã duyệt)</p>
-            <p className="text-xl font-bold text-gray-900">
-              {Number(dashboardData.totalRevenue).toLocaleString("vi-VN")} {currency}
-            </p>
-            <p className="text-[11px] text-green-700 mt-0.5">Chỉ tính đơn đã xác nhận</p>
-          </div>
-        </div>
-
-        <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-5 flex items-center">
-          <div className="h-10 w-10 mr-4 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">
-            VNP
-          </div>
-          <div>
-            <p className="text-gray-500 text-xs uppercase font-semibold">Đã thu qua VNPay</p>
-            <p className="text-xl font-bold text-emerald-700">
-              {Number(dashboardData.paidRevenue).toLocaleString("vi-VN")} {currency}
-            </p>
-            <p className="text-[11px] text-emerald-700 mt-0.5">Thanh toán trực tuyến</p>
-          </div>
-        </div>
-
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-5 flex items-center">
-          <div className="h-10 w-10 mr-4 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center font-bold text-sm">
-            CHỜ
-          </div>
-          <div>
-            <p className="text-gray-500 text-xs uppercase font-semibold">Đơn chờ duyệt</p>
-            <p className="text-2xl font-bold text-amber-700">{pendingCount}</p>
-            <p className="text-[11px] text-amber-700 mt-0.5">Cần chủ nhà xác nhận</p>
-          </div>
-        </div>
-      </div>
-
-      {/* 6-Month Revenue Chart */}
-      <RevenueChart
-        data={dashboardData.monthlyRevenue}
-        currency={currency}
-        accent="blue"
-        title="Biểu Đồ Doanh Thu Homestay (6 Tháng Gần Nhất)"
-        subtitle="Tổng hợp doanh thu các đơn đã duyệt và tỷ trọng thanh toán trực tuyến VNPay theo từng tháng"
-        onExportCsv={handleExportCsv}
-        exportLabel="Xuất CSV đơn đặt"
-      />
-
-      {/* Recent Bookings Header */}
-      <div>
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 className="text-lg font-bold text-gray-800">Danh sách đơn đặt phòng gần đây</h2>
+            <h2 className="text-lg font-semibold text-gray-800">Danh sách đơn đặt phòng</h2>
             <p className="text-xs text-gray-500 mt-0.5">
               Hiển thị <strong>{filteredBookings.length}</strong> / {dashboardData.bookings.length} đơn đặt phòng
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             {hasActiveFilter && (
               <button
                 type="button"
                 onClick={handleResetFilters}
-                className="text-xs text-red-600 hover:text-red-800 font-medium underline cursor-pointer"
+                className="rounded-[10px] border border-red-200 bg-red-50 px-3 py-2 text-xs font-medium text-red-600 hover:bg-red-100 transition cursor-pointer"
               >
                 Xóa bộ lọc
               </button>
             )}
             <button
+              type="button"
               onClick={fetchDashboardData}
-              className="text-xs text-blue-600 hover:underline font-medium cursor-pointer"
+              className="rounded-[10px] border border-gray-300 bg-white px-3.5 py-2 text-xs font-medium text-gray-700 shadow-[0_1px_2px_rgba(16,24,40,0.05)] hover:bg-gray-50 transition cursor-pointer"
             >
-              Làm mới dữ liệu
+              Làm mới
+            </button>
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              className="inline-flex items-center gap-1.5 rounded-[10px] bg-[#465FFF] hover:bg-[#3641F5] px-3.5 py-2 text-xs font-medium text-white shadow-[0_1px_2px_rgba(16,24,40,0.08)] transition cursor-pointer"
+            >
+              <span>Xuất báo cáo CSV</span>
             </button>
           </div>
         </div>
 
-        {/* Filter Bar: bookingCode, tên người dùng, SĐT người đăng ký */}
-        <div className="bg-white border border-gray-200 rounded-xl p-4 mb-4 shadow-xs">
+        {/* Inline TailAdmin Filter Row */}
+        <div className="border-t border-gray-100 bg-gray-50/60 px-5 py-3.5 sm:px-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-            <div>
-              <label className="block text-[11px] font-semibold text-gray-600 uppercase mb-1">
-                Mã đặt phòng (bookingCode)
-              </label>
-              <input
-                type="text"
-                value={filterBookingCode}
-                onChange={(e) => setFilterBookingCode(e.target.value)}
-                placeholder="Nhập mã đơn (VD: bk113579...)"
-                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 font-mono"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-semibold text-gray-600 uppercase mb-1">
-                Tên người dùng đặt phòng
-              </label>
-              <input
-                type="text"
-                value={filterUsername}
-                onChange={(e) => setFilterUsername(e.target.value)}
-                placeholder="Nhập tên khách hàng..."
-                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-semibold text-gray-600 uppercase mb-1">
-                Số điện thoại khách hàng
-              </label>
-              <input
-                type="text"
-                value={filterPhone}
-                onChange={(e) => setFilterPhone(e.target.value)}
-                placeholder="Nhập SĐT (VD: 0912345678...)"
-                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-[11px] font-semibold text-gray-600 uppercase mb-1">
-                Trạng thái đơn
-              </label>
-              <select
-                value={filterStatus}
-                onChange={(e) => setFilterStatus(e.target.value)}
-                className="w-full px-3 py-2 text-xs border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 bg-white"
-              >
-                <option value="all">Tất cả trạng thái</option>
-                <option value="pending">Đang chờ duyệt</option>
-                <option value="confirmed">Đã duyệt</option>
-                <option value="cancelled">Đã hủy</option>
-              </select>
-            </div>
+            <input
+              type="text"
+              value={filterBookingCode}
+              onChange={(e) => setFilterBookingCode(e.target.value)}
+              placeholder="Lọc mã đơn (VD: bk113579)..."
+              className="w-full rounded-[10px] border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 placeholder:text-gray-400 outline-none focus:border-[#465FFF] focus:ring-2 focus:ring-[#465FFF]/15"
+            />
+            <input
+              type="text"
+              value={filterUsername}
+              onChange={(e) => setFilterUsername(e.target.value)}
+              placeholder="Lọc tên khách hàng..."
+              className="w-full rounded-[10px] border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 placeholder:text-gray-400 outline-none focus:border-[#465FFF] focus:ring-2 focus:ring-[#465FFF]/15"
+            />
+            <input
+              type="text"
+              value={filterPhone}
+              onChange={(e) => setFilterPhone(e.target.value)}
+              placeholder="Lọc số điện thoại..."
+              className="w-full rounded-[10px] border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 placeholder:text-gray-400 outline-none focus:border-[#465FFF] focus:ring-2 focus:ring-[#465FFF]/15"
+            />
+            <select
+              value={filterStatus}
+              onChange={(e) => setFilterStatus(e.target.value)}
+              className="w-full rounded-[10px] border border-gray-200 bg-white px-3 py-2 text-xs text-gray-800 outline-none focus:border-[#465FFF] focus:ring-2 focus:ring-[#465FFF]/15"
+            >
+              <option value="all">Tất cả trạng thái</option>
+              <option value="pending">Đang chờ duyệt</option>
+              <option value="confirmed">Đã duyệt</option>
+              <option value="cancelled">Đã hủy</option>
+            </select>
           </div>
         </div>
 
-        <div className="w-full text-left border border-gray-200 rounded-xl overflow-hidden shadow-sm bg-white">
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-200 text-gray-600 font-semibold text-xs uppercase">
+        {/* TailAdmin Crisp Table */}
+        <div className="overflow-x-auto px-5 sm:px-6 pb-4">
+          <table className="min-w-full text-sm">
+            <thead className="border-y border-gray-100">
+              <tr>
+                <th className="py-3 pr-3 text-left text-xs font-medium text-gray-500">Mã đơn</th>
+                <th className="py-3 px-3 text-left text-xs font-medium text-gray-500">Khách hàng</th>
+                <th className="py-3 px-3 text-left text-xs font-medium text-gray-500">Loại phòng</th>
+                <th className="py-3 px-3 text-left text-xs font-medium text-gray-500">Lịch lưu trú</th>
+                <th className="py-3 px-3 text-right text-xs font-medium text-gray-500">Tổng tiền</th>
+                <th className="py-3 px-3 text-center text-xs font-medium text-gray-500">Trạng thái</th>
+                <th className="py-3 px-3 text-center text-xs font-medium text-gray-500">Email</th>
+                <th className="py-3 pl-3 text-right text-xs font-medium text-gray-500">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {loading ? (
                 <tr>
-                  <th className="py-3.5 px-4">Mã đơn</th>
-                  <th className="py-3.5 px-4">Khách hàng / SĐT</th>
-                  <th className="py-3.5 px-4">Loại phòng</th>
-                  <th className="py-3.5 px-4">Ngày nhận / trả</th>
-                  <th className="py-3.5 px-4 text-center">Tổng tiền & Thanh toán</th>
-                  <th className="py-3.5 px-4 text-center">Trạng thái</th>
-                  <th className="py-3.5 px-4 text-center">Email xác nhận</th>
-                  <th className="py-3.5 px-4 text-center">Hành động duyệt</th>
+                  <td colSpan="8" className="py-10 text-center text-sm text-gray-400">
+                    Đang tải dữ liệu đơn đặt phòng...
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-200">
-                {loading ? (
-                  <tr>
-                    <td colSpan="8" className="py-8 text-center text-gray-500">
-                      Đang tải dữ liệu...
+              ) : filteredBookings.length === 0 ? (
+                <tr>
+                  <td colSpan="8" className="py-10 text-center text-sm text-gray-400">
+                    {hasActiveFilter
+                      ? "Không tìm thấy đơn đặt phòng nào khớp với bộ lọc."
+                      : "Chưa có đơn đặt phòng nào."}
+                  </td>
+                </tr>
+              ) : (
+                paginatedBookings.map((item) => {
+                  const pastCheckOut = isBookingPastCheckOut(item.checkOutDate);
+                  return (
+                  <tr key={item.id || item._id} className="hover:bg-gray-50/70 transition-colors">
+                    <td className="py-3.5 pr-3">
+                      <span className="inline-block rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-semibold text-gray-800">
+                        #{item.bookingCode || item.id || item._id}
+                      </span>
                     </td>
-                  </tr>
-                ) : filteredBookings.length === 0 ? (
-                  <tr>
-                    <td colSpan="8" className="py-8 text-center text-gray-500">
-                      {hasActiveFilter
-                        ? "Không tìm thấy đơn đặt phòng nào khớp với bộ lọc."
-                        : "Chưa có đơn đặt phòng nào."}
+
+                    <td className="py-3.5 px-3">
+                      <p className="text-sm font-medium text-gray-800">
+                        {item.user?.username || "Khách hàng"}
+                      </p>
+                      <p className="text-xs text-[#465FFF]">
+                        {item.user?.phone || "Chưa có SĐT"}
+                      </p>
+                      <p className="text-[11px] text-gray-400">{item.user?.email}</p>
                     </td>
-                  </tr>
-                ) : (
-                  paginatedBookings.map((item) => (
-                    <tr key={item.id || item._id} className="hover:bg-gray-50 transition-colors">
-                      <td className="py-3 px-4">
-                        <span className="inline-block font-mono text-xs font-bold bg-gray-100 text-gray-800 px-2.5 py-1 rounded-md border border-gray-200">
-                          #{item.bookingCode || item.id || item._id}
-                        </span>
-                      </td>
 
-                      <td className="py-3 px-4">
-                        <p className="font-semibold text-gray-900">
-                          {item.user?.username || "Khách hàng"}
-                        </p>
-                        <p className="text-xs text-blue-600 font-medium">
-                          SĐT: {item.user?.phone || "Chưa cập nhật"}
-                        </p>
-                        <p className="text-xs text-gray-400">{item.user?.email}</p>
-                      </td>
+                    <td className="py-3.5 px-3 text-sm text-gray-600">
+                      {item.room?.roomType || "Phòng tiêu chuẩn"}
+                    </td>
 
-                      <td className="py-3 px-4 text-gray-700">
-                        {item.room?.roomType || "Phòng tiêu chuẩn"}
-                      </td>
+                    <td className="py-3.5 px-3 text-xs text-gray-500 whitespace-nowrap">
+                      <div>
+                        Nhận: <span className="font-medium text-gray-800">{new Date(item.checkInDate).toLocaleDateString("vi-VN")}</span>
+                      </div>
+                      <div>
+                        Trả: <span className="font-medium text-gray-800">{new Date(item.checkOutDate).toLocaleDateString("vi-VN")}</span>
+                      </div>
+                    </td>
 
-                      <td className="py-3 px-4 text-xs text-gray-600">
-                        <div>
-                          Từ: <strong>{new Date(item.checkInDate).toLocaleDateString("vi-VN")}</strong>
-                        </div>
-                        <div>
-                          Đến: <strong>{new Date(item.checkOutDate).toLocaleDateString("vi-VN")}</strong>
-                        </div>
-                      </td>
+                    <td className="py-3.5 px-3 text-right whitespace-nowrap">
+                      <p className="text-sm font-semibold text-gray-800">
+                        {Number(item.totalPrice).toLocaleString("vi-VN")} {currency}
+                      </p>
+                      <span
+                        className={`mt-1 inline-block rounded-lg px-2 py-0.5 text-[11px] font-medium ${
+                          item.status === "cancelled" && item.isPaid
+                            ? item.refundStatus === "refunded"
+                              ? "bg-[#ECF3FF] text-[#465FFF]"
+                              : "bg-amber-50 text-amber-600"
+                            : item.isPaid
+                            ? "bg-green-50 text-green-600"
+                            : "bg-gray-100 text-gray-600"
+                        }`}
+                      >
+                        {item.status === "cancelled" && item.isPaid
+                          ? item.refundStatus === "refunded"
+                            ? "Đã hoàn tiền VNPay"
+                            : "Chờ hoàn tiền VNPay"
+                          : item.isPaid
+                          ? "Đã thanh toán VNPay"
+                          : item.paymentMethod === "VNPay"
+                          ? "VNPay • Chưa trả"
+                          : "Tại chỗ nghỉ"}
+                      </span>
+                    </td>
 
-                      <td className="py-3 px-4 text-center">
-                        <p className="font-bold text-gray-900">
-                          {Number(item.totalPrice).toLocaleString("vi-VN")} {currency}
-                        </p>
-                        <div className="flex flex-col items-center gap-0.5 mt-1">
-                          <span
-                            className={`inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              item.status === "cancelled" && item.isPaid
-                                ? item.refundStatus === "refunded"
-                                  ? "bg-blue-100 text-blue-700"
-                                  : "bg-amber-100 text-amber-800"
-                                : item.isPaid
-                                ? "bg-emerald-100 text-emerald-700"
-                                : item.paymentMethod === "VNPay"
-                                ? "bg-blue-50 text-blue-700 border border-blue-200"
-                                : "bg-gray-100 text-gray-600"
-                            }`}
-                          >
-                            {item.status === "cancelled" && item.isPaid
-                              ? item.refundStatus === "refunded"
-                                ? "✓ Đã hoàn tiền VNPay"
-                                : "⏳ Chờ hoàn tiền VNPay"
-                              : item.isPaid
-                              ? "✓ Đã thanh toán VNPay"
-                              : item.paymentMethod === "VNPay"
-                              ? "VNPay • Chưa thanh toán"
-                              : "Thanh toán tại Homestay"}
-                          </span>
-                          {item.transactionRef && (
-                            <span className="text-[10px] font-mono text-gray-400">
-                              GD: {item.transactionRef}
-                            </span>
-                          )}
-                        </div>
-                      </td>
+                    <td className="py-3.5 px-3 text-center">
+                      <span
+                        className={`inline-flex items-center justify-center rounded-lg px-2.5 py-0.5 text-xs font-medium whitespace-nowrap ${
+                          item.status === "confirmed"
+                            ? "bg-green-50 text-green-600"
+                            : item.status === "cancelled"
+                            ? "bg-red-50 text-red-600"
+                            : "bg-amber-50 text-amber-600"
+                        }`}
+                      >
+                        {item.status === "confirmed"
+                          ? "Đã duyệt"
+                          : item.status === "cancelled"
+                          ? "Đã hủy"
+                          : "Chờ duyệt"}
+                      </span>
+                    </td>
 
-                      <td className="py-3 px-4 text-center">
+                    <td className="py-3.5 px-3 text-center">
+                      <div className="flex flex-col items-center gap-1">
                         <span
-                          className={`inline-block py-1 px-2.5 text-xs font-bold rounded-full ${
-                            item.status === "confirmed"
-                              ? "bg-green-100 text-green-700"
-                              : item.status === "cancelled"
-                              ? "bg-red-100 text-red-700"
-                              : "bg-amber-100 text-amber-700"
+                          className={`inline-block rounded-lg px-2 py-0.5 text-[11px] font-medium ${
+                            item.isSendMail
+                              ? "bg-[#ECF3FF] text-[#465FFF]"
+                              : "bg-gray-100 text-gray-500"
                           }`}
                         >
-                          {item.status === "confirmed"
-                            ? "Đã duyệt"
-                            : item.status === "cancelled"
-                            ? "Đã hủy"
-                            : "Đang chờ duyệt"}
+                          {item.isSendMail ? "Đã gửi" : "Chưa gửi"}
                         </span>
-                      </td>
-
-                      <td className="py-3 px-4 text-center">
-                        <div className="flex flex-col items-center gap-1">
-                          <span
-                            className={`inline-block py-0.5 px-2 text-[11px] font-semibold rounded-full ${
-                              item.isSendMail
-                                ? "bg-blue-100 text-blue-700"
-                                : "bg-gray-100 text-gray-600"
-                            }`}
+                        {item.status !== "cancelled" && !(item.status === "pending" && pastCheckOut) && (
+                          <button
+                            type="button"
+                            onClick={() => handleSendMail(item.id || item._id)}
+                            disabled={isLoading}
+                            className="text-[11px] text-[#465FFF] hover:underline disabled:opacity-50 font-medium cursor-pointer"
                           >
-                            {item.isSendMail ? "Đã gửi mail" : "Chưa gửi mail"}
-                          </span>
-                          {item.status !== "cancelled" && (
-                            <button
-                              onClick={() => handleSendMail(item.id || item._id)}
-                              disabled={isLoading}
-                              className="text-[11px] text-blue-600 hover:text-blue-800 disabled:opacity-50 disabled:cursor-not-allowed font-medium underline cursor-pointer"
-                            >
-                              {isLoading && actionBookingId === (item.id || item._id)
-                                ? "Đang gửi..."
-                                : item.isSendMail
-                                ? "Gửi lại"
-                                : "Gửi mail"}
-                            </button>
-                          )}
-                        </div>
-                      </td>
+                            {isLoading && actionBookingId === (item.id || item._id)
+                              ? "Đang gửi..."
+                              : item.isSendMail
+                              ? "Gửi lại"
+                              : "Gửi mail"}
+                          </button>
+                        )}
+                      </div>
+                    </td>
 
-                      <td className="py-3 px-4 text-center">
-                        {item.status === "pending" ? (
-                          <div className="flex items-center justify-center gap-2">
+                    <td className="py-3.5 pl-3 text-right whitespace-nowrap">
+                      {item.status === "pending" ? (
+                        pastCheckOut ? (
+                          <span
+                            className="inline-flex items-center rounded-lg bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-500"
+                            title="Đơn đã đến hoặc quá ngày trả phòng, không thể duyệt"
+                          >
+                            Đã quá hạn
+                          </span>
+                        ) : (
+                          <div className="inline-flex items-center gap-1.5">
                             <button
+                              type="button"
                               onClick={() => handleUpdateStatus(item.id || item._id, "confirmed")}
                               disabled={isLoading}
-                              className="px-3 py-1 bg-green-600 hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer"
+                              className="rounded-lg bg-[#465FFF] hover:bg-[#3641F5] disabled:opacity-50 px-3 py-1.5 text-xs font-medium text-white transition cursor-pointer"
                             >
-                              {isLoading && actionBookingId === (item.id || item._id)
-                                ? "Đang xử lý..."
-                                : "Duyệt"}
+                              {isLoading && actionBookingId === (item.id || item._id) ? "..." : "Duyệt"}
                             </button>
                             <button
+                              type="button"
                               onClick={() => handleUpdateStatus(item.id || item._id, "cancelled")}
                               disabled={isLoading}
-                              className="px-3 py-1 bg-red-600 hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed text-white rounded-lg text-xs font-semibold shadow-sm transition cursor-pointer"
+                              className="rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 disabled:opacity-50 px-2.5 py-1.5 text-xs font-medium text-red-600 transition cursor-pointer"
                             >
                               Từ chối
                             </button>
                           </div>
-                        ) : item.status === "confirmed" ? (
+                        )
+                      ) : item.status === "confirmed" ? (
+                        pastCheckOut ? (
+                          <span
+                            className="inline-flex items-center rounded-lg bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700"
+                            title="Đơn đã đến hoặc qua ngày trả phòng, không thể hủy"
+                          >
+                            Đã hoàn tất
+                          </span>
+                        ) : (
                           <button
+                            type="button"
                             onClick={() => handleUpdateStatus(item.id || item._id, "cancelled")}
                             disabled={isLoading}
-                            className="px-2.5 py-1 border border-red-200 text-red-600 hover:bg-red-50 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg text-xs transition cursor-pointer"
+                            className="rounded-lg border border-gray-300 bg-white hover:bg-red-50 hover:border-red-200 hover:text-red-600 disabled:opacity-50 px-3 py-1.5 text-xs font-medium text-gray-700 transition cursor-pointer"
                           >
-                            {isLoading && actionBookingId === (item.id || item._id)
-                              ? "Đang xử lý..."
-                              : "Hủy đơn"}
+                            {isLoading && actionBookingId === (item.id || item._id) ? "..." : "Hủy đơn"}
                           </button>
-                        ) : item.isPaid && item.refundStatus === "pending" ? (
-                          <button
-                            onClick={() => handleMarkRefunded(item.id || item._id)}
-                            disabled={isLoading}
-                            className="px-2.5 py-1 bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap"
-                          >
-                            {isLoading && actionBookingId === (item.id || item._id)
-                              ? "Đang xử lý..."
-                              : "Xác nhận hoàn tiền"}
-                          </button>
-                        ) : (
-                          <span className="text-xs text-gray-400">Đã đóng</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
+                        )
+                      ) : item.isPaid && item.refundStatus === "pending" ? (
+                        <button
+                          type="button"
+                          onClick={() => handleMarkRefunded(item.id || item._id)}
+                          disabled={isLoading}
+                          className="rounded-lg bg-amber-500 hover:bg-amber-600 disabled:opacity-50 px-3 py-1.5 text-xs font-medium text-white transition cursor-pointer"
+                        >
+                          {isLoading && actionBookingId === (item.id || item._id)
+                            ? "..."
+                            : "Xác nhận hoàn tiền"}
+                        </button>
+                      ) : (
+                        <span className="text-xs text-gray-400">Đã đóng</span>
+                      )}
+                    </td>
+                  </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+
           {!loading && filteredBookings.length > 0 && (
-            <div className="px-4 pb-4">
+            <div className="pt-4">
               <Pagination
                 currentPage={currentPage}
                 totalItems={filteredBookings.length}

@@ -158,7 +158,7 @@ const AdminReviews = () => {
                             <button
                                 type="button"
                                 onClick={() => setFilterHotelId('all')}
-                                className="text-xs font-semibold text-purple-700 hover:underline cursor-pointer"
+                                className="text-xs font-semibold text-[#465FFF] hover:underline cursor-pointer"
                             >
                                 Xem tất cả Homestay
                             </button>
@@ -218,7 +218,7 @@ const AdminReviews = () => {
                                                 <span
                                                     className={`px-2.5 py-1 rounded-lg font-semibold ${
                                                         isSelected
-                                                            ? 'bg-purple-600 text-white'
+                                                            ? 'bg-[#465FFF] text-white'
                                                             : 'bg-gray-100 text-gray-700'
                                                     }`}
                                                 >
@@ -267,7 +267,7 @@ const AdminReviews = () => {
                                 onClick={() => setFilterStar(st.value)}
                                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                                     filterStar === st.value
-                                        ? 'bg-purple-600 text-white shadow-xs'
+                                        ? 'bg-[#465FFF] text-white shadow-xs'
                                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                                 }`}
                             >

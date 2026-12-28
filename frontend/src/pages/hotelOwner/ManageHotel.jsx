@@ -348,7 +348,7 @@ const ManageHotel = () => {
                     <button
                         type="submit"
                         disabled={saving}
-                        className="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-sm shadow-md transition disabled:opacity-50 cursor-pointer"
+                        className="px-6 py-3 bg-[#465FFF] hover:bg-[#3641F5] text-white font-semibold rounded-xl text-sm shadow-md transition disabled:opacity-50 cursor-pointer"
                     >
                         {saving
                             ? "Đang lưu thay đổi..."

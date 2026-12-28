@@ -1,18 +1,31 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { getAvatarUrl, createRandomAvatarUrl, getRoleBadgeInfo } from '../utils/formatters';
+
+const EMPTY_PROFILE_FORM = {
+  username: '',
+  phone: '',
+  email: '',
+  image: '',
+};
 
 const ProfileModal = ({ isOpen, onClose }) => {
   const { user, updateUserProfile, toast } = useAppContext();
   const [loading, setLoading] = useState(false);
-  const [formData, setFormData] = useState({
-    username: '',
-    phone: '',
-    email: '',
-    image: '',
-  });
+  const [formData, setFormData] = useState(EMPTY_PROFILE_FORM);
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState('');
+
+  const handleClose = useCallback(() => {
+    if (loading) return;
+    if (previewUrl && previewUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(previewUrl);
+    }
+    setImageFile(null);
+    setPreviewUrl('');
+    setFormData(EMPTY_PROFILE_FORM);
+    onClose();
+  }, [loading, previewUrl, onClose]);
 
   useEffect(() => {
     if (user && isOpen) {
@@ -26,6 +39,15 @@ const ProfileModal = ({ isOpen, onClose }) => {
       setImageFile(null);
     }
   }, [user, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, handleClose]);
 
   if (!isOpen) return null;
 
@@ -73,6 +95,12 @@ const ProfileModal = ({ isOpen, onClose }) => {
 
       const res = await updateUserProfile(payload);
       if (res.success) {
+        if (previewUrl && previewUrl.startsWith('blob:')) {
+          URL.revokeObjectURL(previewUrl);
+        }
+        setImageFile(null);
+        setPreviewUrl('');
+        setFormData(EMPTY_PROFILE_FORM);
         onClose();
       }
     } finally {
@@ -83,7 +111,10 @@ const ProfileModal = ({ isOpen, onClose }) => {
   const roleInfo = getRoleBadgeInfo(user?.role);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-fadeIn"
+      onClick={handleClose}
+    >
       <div
         className="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all relative border border-gray-100"
         onClick={(e) => e.stopPropagation()}
@@ -95,8 +126,10 @@ const ProfileModal = ({ isOpen, onClose }) => {
             <p className="text-xs text-gray-500">Cập nhật hồ sơ tài khoản và số điện thoại liên hệ</p>
           </div>
           <button
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-200 transition cursor-pointer"
+            type="button"
+            onClick={handleClose}
+            disabled={loading}
+            className="text-gray-400 hover:text-gray-600 p-1.5 rounded-full hover:bg-gray-200 transition cursor-pointer disabled:opacity-50"
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -205,7 +238,7 @@ const ProfileModal = ({ isOpen, onClose }) => {
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
             <button
               type="button"
-              onClick={onClose}
+              onClick={handleClose}
               disabled={loading}
               className="px-4 py-2 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs font-semibold rounded-xl transition cursor-pointer"
             >

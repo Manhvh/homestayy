@@ -56,3 +56,52 @@ export const formatLocalDateYMD = (value) => {
  * Return today's date in local timezone as YYYY-MM-DD (never shifts to yesterday in GMT+7 mornings)
  */
 export const getLocalTodayYMD = () => formatLocalDateYMD(new Date());
+
+/**
+ * Return the next calendar day (value + 1 day) in local timezone as YYYY-MM-DD.
+ */
+export const getNextDayYMD = (value) => {
+  const d = parseLocalDateOnly(value);
+  if (!d) return '';
+  return formatLocalDateYMD(new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1));
+};
+
+/**
+ * Apply booking draft fields (checkIn, checkOut, guests) to URLSearchParams without mutating the input.
+ */
+export const applyBookingDraftToSearchParams = (prevParams, patch = {}) => {
+  const next = new URLSearchParams(prevParams);
+  if ('checkIn' in patch) {
+    if (patch.checkIn) next.set('checkIn', patch.checkIn);
+    else next.delete('checkIn');
+  }
+  if ('checkOut' in patch) {
+    if (patch.checkOut) next.set('checkOut', patch.checkOut);
+    else next.delete('checkOut');
+  }
+  if ('guests' in patch) {
+    if (patch.guests) next.set('guests', String(patch.guests));
+    else next.delete('guests');
+  }
+  return next;
+};
+
+/**
+ * Remove booking draft query parameters (checkIn, checkOut, guests) while preserving other params.
+ */
+export const clearBookingDraftFromSearchParams = (prevParams) => {
+  const next = new URLSearchParams(prevParams);
+  next.delete('checkIn');
+  next.delete('checkOut');
+  next.delete('guests');
+  return next;
+};
+
+/**
+ * Return true when today's local date is on or after the booking's check-out date.
+ */
+export const isBookingPastCheckOut = (checkOutDate, referenceDate = new Date()) => {
+  const today = parseLocalDateOnly(referenceDate);
+  const checkOutDay = parseLocalDateOnly(checkOutDate);
+  return Boolean(today && checkOutDay && today >= checkOutDay);
+};

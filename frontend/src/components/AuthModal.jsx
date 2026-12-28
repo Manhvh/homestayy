@@ -1,25 +1,64 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect, useCallback } from 'react';
 import { useAppContext } from '../context/AppContext';
 import { checkPasswordRules } from '../utils/passwordValidator';
+import BrandLogo from './BrandLogo';
 
-const AuthModal = ({ isOpen, onClose }) => {
+const INITIAL_FORM = {
+  username: '',
+  email: '',
+  password: '',
+  confirmPassword: '',
+  phone: '',
+  codeVerify: '',
+  role: 'user', // 'user' or 'hotelOwner'
+};
+
+const AuthModal = ({ isOpen, onClose, initialMode = 'login' }) => {
   const { login, register, sendVerifyCode, sendResetPasswordCode, resetPassword, toast } = useAppContext();
-  const [isLoginMode, setIsLoginMode] = useState(true);
+  const [isLoginMode, setIsLoginMode] = useState(initialMode !== 'register');
   const [isForgotMode, setIsForgotMode] = useState(false);
   const [loading, setLoading] = useState(false);
   const [sendingCode, setSendingCode] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [formData, setFormData] = useState(INITIAL_FORM);
 
-  const [formData, setFormData] = useState({
-    username: '',
-    email: '',
-    password: '',
-    confirmPassword: '',
-    phone: '',
-    codeVerify: '',
-    role: 'user', // 'user' or 'hotelOwner'
-  });
+  const handleClose = useCallback(() => {
+    if (loading || sendingCode) return;
+    setFormData(INITIAL_FORM);
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    setIsForgotMode(false);
+    onClose();
+  }, [loading, sendingCode, onClose]);
+
+  useEffect(() => {
+    setFormData(INITIAL_FORM);
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+    setIsForgotMode(false);
+    setIsLoginMode(initialMode !== 'register');
+  }, [isOpen, initialMode]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') handleClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, handleClose]);
+
+  const clearSensitiveFields = () => {
+    setFormData((prev) => ({
+      ...prev,
+      password: '',
+      confirmPassword: '',
+      codeVerify: '',
+    }));
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+  };
 
   const passwordStatus = useMemo(() => checkPasswordRules(formData.password), [formData.password]);
 
@@ -132,15 +171,23 @@ const AuthModal = ({ isOpen, onClose }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn">
-      <div 
-        className="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all relative border border-gray-100"
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-fadeIn"
+      onClick={handleClose}
+    >
+      <div
+        role="dialog"
+        aria-modal="true"
+        className="bg-white rounded-2xl shadow-2xl w-full max-w-md max-h-[90vh] overflow-y-auto transform transition-all relative border border-gray-100"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close Button */}
         <button
-          onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
+          type="button"
+          onClick={handleClose}
+          disabled={loading || sendingCode}
+          aria-label="Đóng hộp thoại"
+          className="absolute top-3.5 right-3.5 p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-gray-100 transition-colors cursor-pointer z-10 disabled:opacity-50"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -148,29 +195,33 @@ const AuthModal = ({ isOpen, onClose }) => {
         </button>
 
         {/* Header Tabs */}
-        <div className="flex border-b border-gray-100 bg-gray-50/70">
+        <div className="flex border-b border-[#E7E7E7] bg-[#F5F5F5]">
           <button
+            type="button"
             onClick={() => {
               setIsForgotMode(false);
               setIsLoginMode(true);
+              clearSensitiveFields();
             }}
-            className={`flex-1 py-4 text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex-1 py-3.5 text-sm font-semibold transition-all cursor-pointer ${
               isLoginMode && !isForgotMode
-                ? 'bg-white text-blue-600 border-b-2 border-blue-600 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'bg-white text-[#003B95] border-b-2 border-[#006CE4]'
+                : 'text-[#595959] hover:text-[#1A1A1A]'
             }`}
           >
             Đăng nhập
           </button>
           <button
+            type="button"
             onClick={() => {
               setIsForgotMode(false);
               setIsLoginMode(false);
+              clearSensitiveFields();
             }}
-            className={`flex-1 py-4 text-sm font-semibold transition-all cursor-pointer ${
+            className={`flex-1 py-3.5 text-sm font-semibold transition-all cursor-pointer ${
               !isLoginMode && !isForgotMode
-                ? 'bg-white text-blue-600 border-b-2 border-blue-600 shadow-sm'
-                : 'text-gray-500 hover:text-gray-700'
+                ? 'bg-white text-[#003B95] border-b-2 border-[#006CE4]'
+                : 'text-[#595959] hover:text-[#1A1A1A]'
             }`}
           >
             Đăng ký tài khoản
@@ -179,20 +230,23 @@ const AuthModal = ({ isOpen, onClose }) => {
 
         {/* Form Body */}
         <div className="p-6">
-          <div className="text-center mb-6">
-            <h2 className="text-2xl font-bold text-gray-800">
+          <div className="text-center mb-5">
+            <div className="flex justify-center mb-2.5">
+              <BrandLogo variant="dark" />
+            </div>
+            <h2 className="text-xl font-bold text-[#1A1A1A]">
               {isForgotMode
                 ? 'Khôi phục mật khẩu'
                 : isLoginMode
-                ? 'Chào mừng bạn trở lại!'
+                ? 'Đăng nhập tài khoản'
                 : 'Tạo tài khoản mới'}
             </h2>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-[#595959] mt-1">
               {isForgotMode
                 ? 'Nhập email để nhận mã xác thực 6 số và đặt mật khẩu mới'
                 : isLoginMode
-                ? 'Đăng nhập để đặt phòng và quản lý homestay của bạn'
-                : 'Trải nghiệm hệ sinh thái đặt homestay chuyên nghiệp'}
+                ? 'Đăng nhập để đặt phòng và quản lý chuyến đi tại ManhVHomestay'
+                : 'Đăng ký miễn phí để nhận ưu đãi ManhVHomestay Genius & đặt phòng nhanh chóng'}
             </p>
           </div>
 
@@ -233,7 +287,10 @@ const AuthModal = ({ isOpen, onClose }) => {
                 {isLoginMode && !isForgotMode && (
                   <button
                     type="button"
-                    onClick={() => setIsForgotMode(true)}
+                    onClick={() => {
+                      setIsForgotMode(true);
+                      clearSensitiveFields();
+                    }}
                     className="text-xs text-blue-600 hover:underline font-medium cursor-pointer"
                   >
                     Quên mật khẩu?
@@ -247,7 +304,7 @@ const AuthModal = ({ isOpen, onClose }) => {
                   required
                   value={formData.password}
                   onChange={handleChange}
-                  placeholder={isLoginMode && !isForgotMode ? 'Nhập mật khẩu của bạn' : 'Ít nhất 8 ký tự, gồm chữ hoa, thường, số & ký tự đặc biệt'}
+                  placeholder={isLoginMode && !isForgotMode ? 'Nhập mật khẩu của bạn' : '≥ 8 ký tự: Hoa, thường, số & ký tự đặc biệt'}
                   className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none transition"
                 />
                 <button
@@ -456,7 +513,7 @@ const AuthModal = ({ isOpen, onClose }) => {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-3 px-4 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl text-sm shadow-md hover:shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer disabled:opacity-50"
+              className="w-full mt-2 py-3 px-4 bg-[#006CE4] hover:bg-[#0057B8] text-white font-semibold rounded-[6px] text-sm shadow-xs transition cursor-pointer disabled:opacity-50"
             >
               {loading
                 ? 'Đang xử lý...'
@@ -471,7 +528,10 @@ const AuthModal = ({ isOpen, onClose }) => {
               <div className="text-center pt-1">
                 <button
                   type="button"
-                  onClick={() => setIsForgotMode(false)}
+                  onClick={() => {
+                    setIsForgotMode(false);
+                    clearSensitiveFields();
+                  }}
                   className="text-xs text-gray-500 hover:text-gray-800 underline cursor-pointer"
                 >
                   Quay lại đăng nhập

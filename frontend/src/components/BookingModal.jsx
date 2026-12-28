@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import toast from "react-hot-toast";
-import { getLocalTodayYMD } from "../utils/formatters";
+import { getLocalTodayYMD, getNextDayYMD } from "../utils/formatters";
 
 const formatShortViDate = (ymd) => {
   if (!ymd) return "";
@@ -79,7 +79,7 @@ const BookingModal = ({
           <div className="text-blue-600 font-semibold text-xs tracking-wider uppercase mb-1">
             Kiểm tra lịch trống & Đặt phòng
           </div>
-          <h2 className="text-2xl font-bold font-playfair text-gray-900">
+          <h2 className="text-2xl font-bold text-gray-900">
             {room.roomType}
           </h2>
           <p className="text-sm text-gray-500 mt-1">
@@ -212,7 +212,7 @@ const BookingModal = ({
               <input
                 type="date"
                 id="modalCheckOutDate"
-                min={checkInDate || getLocalTodayYMD()}
+                min={getNextDayYMD(checkInDate) || getLocalTodayYMD()}
                 value={checkOutDate}
                 disabled={!checkInDate}
                 onChange={(e) => {
@@ -256,7 +256,13 @@ const BookingModal = ({
                 max={room?.maxGuests || 2}
                 value={guests}
                 onChange={(e) => {
-                  const val = parseInt(e.target.value, 10) || 1;
+                  const raw = e.target.value;
+                  if (raw === "") {
+                    setGuests("");
+                    return;
+                  }
+                  const val = parseInt(raw, 10);
+                  if (isNaN(val)) return;
                   const maxLimit = room?.maxGuests || 2;
                   if (val > maxLimit) {
                     toast.error(`Phòng này chỉ phục vụ tối đa ${maxLimit} khách.`);
@@ -266,6 +272,12 @@ const BookingModal = ({
                     const nextG = Math.max(1, val);
                     setGuests(nextG);
                     setSearchDates({ guests: nextG });
+                  }
+                }}
+                onBlur={() => {
+                  if (!guests || Number(guests) < 1) {
+                    setGuests(1);
+                    setSearchDates({ guests: 1 });
                   }
                 }}
                 required

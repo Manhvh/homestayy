@@ -8,18 +8,18 @@ const About = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-32 pb-20 px-6 md:px-20 relative overflow-hidden">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100 pt-10 pb-20 px-6 md:px-20 relative overflow-hidden">
       {/* Subtle Background Elements */}
       <div className="absolute top-20 right-10 w-72 h-72 bg-gray-200/20 rounded-full blur-3xl"></div>
       <div className="absolute bottom-20 left-10 w-96 h-96 bg-gray-300/10 rounded-full blur-3xl"></div>
       
-      {/* About HomeStay */}
+      {/* About ManhVHomestay */}
       <div className={`max-w-5xl mx-auto mb-20 text-center transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
         <div className="inline-block mb-12">
           <div className="inline-flex items-center gap-3 bg-gray-900 text-white px-6 py-3 rounded-full text-sm font-semibold mb-8">
-            <span>Về Chúng Tôi - HomeStay</span>
+            <span>Về Chúng Tôi - ManhVHomestay</span>
           </div>
-          <h2 className="text-3xl md:text-4xl lg:text-5xl font-playfair font-bold text-gray-900 mb-6 leading-tight">
+          <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 mb-6 leading-tight">
             Nâng Tầm Trải Nghiệm
             <span className="block text-gray-600">Nghỉ Dưỡng Đẳng Cấp</span>
           </h2>
@@ -27,12 +27,12 @@ const About = () => {
         </div>
         <div className="max-w-4xl mx-auto">
           <p className="text-xl md:text-2xl text-gray-600 leading-relaxed mb-8">
-            <strong className="text-gray-900">HomeStay</strong> là nền tảng kết nối và đặt phòng lưu trú cao cấp,
+            <strong className="text-gray-900">ManhVHomestay</strong> là nền tảng kết nối và đặt phòng lưu trú cao cấp,
             mang đến cho du khách những trải nghiệm nghỉ dưỡng khác biệt và trọn vẹn nhất.
           </p>
           <p className="text-lg text-gray-500 leading-relaxed">
             Dù bạn đang lên kế hoạch cho một kỳ nghỉ dưỡng sang trọng, một chuyến công tác thuận tiện, hay chuyến khám phá vùng đất mới, 
-            HomeStay luôn đồng hành để kết nối bạn với những căn phòng tuyệt vời nhất. Nền tảng của chúng tôi kết hợp 
+            ManhVHomestay luôn đồng hành để kết nối bạn với những căn phòng tuyệt vời nhất. Nền tảng của chúng tôi kết hợp 
             công nghệ hiện đại với sự tận tâm nhằm mang lại dịch vụ hoàn hảo cho từng kỳ nghỉ.
           </p>
         </div>
@@ -43,8 +43,8 @@ const About = () => {
         <div className={`text-center mb-16 transition-all duration-1000 delay-300 ${
           isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
         }`}>
-          <h3 className="text-2xl md:text-3xl font-playfair font-bold text-gray-900 mb-4">
-            Tại Sao Nên Chọn HomeStay?
+          <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-4">
+            Tại Sao Nên Chọn ManhVHomestay?
           </h3>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
             Sự kết hợp hoàn hảo giữa công nghệ tiện ích và trải nghiệm mến khách

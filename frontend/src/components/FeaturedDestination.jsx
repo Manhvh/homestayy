@@ -1,76 +1,56 @@
-import React, { useState, useEffect } from "react";
+import React from "react";
 import HotelCard from "./HotelCard";
-import Title from "./Title";
 import { useAppContext } from "../context/AppContext";
 
 const FeaturedDestination = () => {
   const { rooms, navigate } = useAppContext();
-  const [isVisible, setIsVisible] = useState(false);
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsVisible(true);
-    }, 200);
-    
-    return () => clearTimeout(timer);
-  }, []);
+  if (!rooms || rooms.length === 0) return null;
 
-  //here the return will be true only if there is a room or more than 0
-  return rooms.length > 0 && (
-    <div className="bg-white py-24">
-      <div className="flex flex-col items-center px-6 md:px-16 lg:px-24 xl:px-32">
-        <div className={`text-center mb-16 transition-all duration-1000 ${
-          isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-        }`}>
-          <div className="inline-block mb-6">
-            <span className="bg-gray-900 text-white px-4 py-2 rounded-full text-sm font-semibold">
-              ⭐ Bộ Sưu Tập Nổi Bật
-            </span>
+  return (
+    <section className="bg-white py-8">
+      <div className="max-w-[1140px] mx-auto px-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-5">
+          <div>
+            <h2 className="text-[22px] sm:text-2xl font-bold text-[#1A1A1A]">
+              Lưu trú được khách yêu thích
+            </h2>
+            <p className="text-sm sm:text-[15px] text-[#595959] mt-0.5">
+              Những homestay và căn nghỉ dưỡng nổi bật đã được kiểm duyệt trên ManhVHomestay
+            </p>
           </div>
-          <h2 className="font-playfair text-4xl md:text-5xl lg:text-6xl font-bold text-gray-900 mb-6">
-            Điểm Đến Nổi Bật
-          </h2>
-          <div className="w-24 h-0.5 bg-gray-300 mx-auto mb-6"></div>
-          <p className="max-w-3xl mx-auto text-lg text-gray-600 leading-relaxed">
-            Khám phá danh sách các homestay được tuyển chọn kỹ lưỡng khắp mọi miền, mang đến 
-            <span className="text-gray-900 font-semibold"> không gian nghỉ dưỡng tuyệt vời và dịch vụ tận tâm</span>.
-          </p>
-        </div>
-        
-        <div className="w-full flex justify-center">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 max-w-7xl place-items-center">
-            {rooms.slice(0, 4).map((room, index) => (
-              <div 
-                key={room.id || room._id} 
-                className={`transform transition-all duration-700 hover:scale-105 w-full ${
-                  isVisible ? 'translate-y-0 opacity-100' : 'translate-y-20 opacity-0'
-                }`}
-                style={{ 
-                  transitionDelay: `${index * 150}ms`,
-                  animationDelay: `${index * 150}ms`
-                }}
-              >
-                <HotelCard room={room} index={index} />
-              </div>
-            ))}
-          </div>
-        </div>
-        
-        <div className={`text-center mt-16 transition-all duration-1000 delay-500 ${
-          isVisible ? 'translate-y-0 opacity-100' : 'translate-y-10 opacity-0'
-        }`}>
-          <button 
-            onClick={() => { navigate('/rooms'); scrollTo(0, 0) }} 
-            className="group relative inline-flex items-center gap-3 bg-gradient-to-r from-slate-600 to-slate-800 text-white px-10 py-4 rounded-2xl font-semibold hover:from-slate-700 hover:to-slate-900 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 cursor-pointer"
+          <button
+            type="button"
+            onClick={() => {
+              navigate("/rooms");
+              window.scrollTo(0, 0);
+            }}
+            className="text-sm font-semibold text-[#006CE4] hover:underline self-start sm:self-end cursor-pointer whitespace-nowrap"
           >
-            <span>Xem Tất Cả</span>
-            <svg className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
+            Xem tất cả {rooms.length} phòng →
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {rooms.slice(0, 8).map((room) => (
+            <HotelCard key={room.id || room._id} room={room} />
+          ))}
+        </div>
+
+        <div className="mt-6 text-center">
+          <button
+            type="button"
+            onClick={() => {
+              navigate("/rooms");
+              window.scrollTo(0, 0);
+            }}
+            className="px-6 py-2.5 bg-[#006CE4] hover:bg-[#0057B8] text-white text-sm font-semibold rounded-[4px] transition cursor-pointer"
+          >
+            Khám phá thêm phòng trống
           </button>
         </div>
       </div>
-    </div>
+    </section>
   );
 };
 

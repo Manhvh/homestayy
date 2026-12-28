@@ -32,6 +32,7 @@ export const AppProvider = ({ children }) => {
     const [userRole, setUserRole] = useState(() => savedUser?.role || 'user');
     const [showHotelRegistration, setShowHotelRegistration] = useState(false);
     const [showAuthModal, setShowAuthModal] = useState(false);
+    const [authModalMode, setAuthModalMode] = useState('login');
     const [showProfileModal, setShowProfileModal] = useState(false);
     const [searchedCities, setSearchedCities] = useState([]);
     const [searchDates, setSearchDatesState] = useState(() => {
@@ -91,7 +92,14 @@ export const AppProvider = ({ children }) => {
     }, [favoriteRoomIds]);
 
     // Open Login / Register Modal
-    const openLoginModal = () => setShowAuthModal(true);
+    const openLoginModal = () => {
+        setAuthModalMode('login');
+        setShowAuthModal(true);
+    };
+    const openRegisterModal = () => {
+        setAuthModalMode('register');
+        setShowAuthModal(true);
+    };
     const closeLoginModal = () => setShowAuthModal(false);
 
     // Open / Close Profile Modal
@@ -411,7 +419,9 @@ export const AppProvider = ({ children }) => {
         toggleFavoriteRoom,
         isFavoriteRoom,
         openLoginModal,
+        openRegisterModal,
         closeLoginModal,
+        authModalMode,
         showAuthModal,
         setShowAuthModal,
         openProfileModal,
@@ -444,7 +454,7 @@ export const AppProvider = ({ children }) => {
     return (
         <AppContext.Provider value={value}>
             {children}
-            <AuthModal isOpen={showAuthModal} onClose={closeLoginModal} />
+            <AuthModal isOpen={showAuthModal} onClose={closeLoginModal} initialMode={authModalMode} />
             <ProfileModal isOpen={showProfileModal} onClose={closeProfileModal} />
         </AppContext.Provider>
     );

@@ -231,7 +231,7 @@ const OwnerReviews = () => {
               onClick={() => setFilterStar(btn.value)}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer ${
                 filterStar === btn.value
-                  ? "bg-blue-600 text-white shadow-xs"
+                  ? "bg-[#465FFF] text-white shadow-xs"
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
@@ -355,7 +355,7 @@ const OwnerReviews = () => {
                       <button
                         type="button"
                         onClick={() => handleOpenReplyForm(r)}
-                        className="px-3.5 py-1.5 text-xs bg-blue-600 hover:bg-blue-700 text-white rounded-lg self-end sm:self-start transition font-semibold shadow-xs cursor-pointer whitespace-nowrap"
+                        className="px-3.5 py-1.5 text-xs bg-[#465FFF] hover:bg-[#3641F5] text-white rounded-lg self-end sm:self-start transition font-semibold shadow-xs cursor-pointer whitespace-nowrap"
                       >
                         {r.ownerReply ? "Sửa phản hồi" : "Phản hồi đánh giá"}
                       </button>
@@ -408,7 +408,7 @@ const OwnerReviews = () => {
                         <button
                           type="submit"
                           disabled={submittingReply}
-                          className="px-4 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 rounded-lg shadow-xs transition cursor-pointer"
+                          className="px-4 py-1.5 text-xs font-semibold text-white bg-[#465FFF] hover:bg-[#3641F5] disabled:opacity-50 rounded-lg shadow-xs transition cursor-pointer"
                         >
                           {submittingReply ? "Đang gửi..." : "Gửi phản hồi"}
                         </button>

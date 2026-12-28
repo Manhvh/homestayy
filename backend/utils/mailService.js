@@ -22,7 +22,7 @@ const safeSendMail = async ({ to, subject, html }, logContext = 'Send email') =>
 export const sendVerificationEmail = async ({ email, username, code }) => {
     const html = `
         <div style="font-family: Arial, sans-serif; padding: 24px; max-width: 500px; margin: auto; border: 1px solid #e5e7eb; border-radius: 12px;">
-            <h2 style="color: #1d4ed8; margin-top: 0;">Xác thực tài khoản HomeStay</h2>
+            <h2 style="color: #003B95; margin-top: 0;">Xác thực tài khoản ManhVHomestay</h2>
             <p>Xin chào <strong>${username || email}</strong>,</p>
             <p>Mã xác thực để hoàn tất đăng ký tài khoản của bạn là:</p>
             <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #1e40af; background: #eff6ff; padding: 14px 20px; text-align: center; border-radius: 8px; margin: 16px 0;">
@@ -34,7 +34,7 @@ export const sendVerificationEmail = async ({ email, username, code }) => {
     return safeSendMail(
         {
             to: email,
-            subject: 'HomeStay - Mã xác thực đăng ký tài khoản',
+            subject: 'ManhVHomestay - Mã xác thực đăng ký tài khoản',
             html,
         },
         'Send verify code email'
@@ -44,7 +44,7 @@ export const sendVerificationEmail = async ({ email, username, code }) => {
 export const sendPasswordResetEmail = async ({ email, username, code }) => {
     const html = `
         <div style="font-family: Arial, sans-serif; padding: 24px; max-width: 500px; margin: auto; border: 1px solid #e5e7eb; border-radius: 12px;">
-            <h2 style="color: #1d4ed8; margin-top: 0;">Đặt lại mật khẩu HomeStay</h2>
+            <h2 style="color: #003B95; margin-top: 0;">Đặt lại mật khẩu ManhVHomestay</h2>
             <p>Xin chào <strong>${username || email}</strong>,</p>
             <p>Mã xác thực để đặt lại mật khẩu tài khoản của bạn là:</p>
             <div style="font-size: 28px; font-weight: bold; letter-spacing: 6px; color: #1e40af; background: #eff6ff; padding: 14px 20px; text-align: center; border-radius: 8px; margin: 16px 0;">
@@ -56,7 +56,7 @@ export const sendPasswordResetEmail = async ({ email, username, code }) => {
     return safeSendMail(
         {
             to: email,
-            subject: 'HomeStay - Mã xác thực đặt lại mật khẩu',
+            subject: 'ManhVHomestay - Mã xác thực đặt lại mật khẩu',
             html,
         },
         'Send reset password email'
@@ -74,7 +74,7 @@ export const sendBookingCreatedEmail = async ({ user, booking, hotel, totalPrice
     const html = `
         <div style="font-family: Arial, sans-serif; background-color: #f9f9f9; padding: 30px; color: #333;">
             <div style="max-width: 600px; margin: auto; background-color: #ffffff; padding: 25px; border-radius: 8px;">
-                <h2 style="color: #2c3e50;">Đặt phòng HomeStay thành công!</h2>
+                <h2 style="color: #003B95;">Đặt phòng ManhVHomestay thành công!</h2>
                 <p>Xin chào <strong>${user.username}</strong>,</p>
                 <p>Đơn đặt phòng của bạn đã được ghi nhận thành công với thông tin chi tiết:</p>
                 <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
@@ -93,7 +93,7 @@ export const sendBookingCreatedEmail = async ({ user, booking, hotel, totalPrice
     return safeSendMail(
         {
             to: user?.email,
-            subject: 'HomeStay - Xác nhận đặt phòng thành công',
+            subject: 'ManhVHomestay - Xác nhận đặt phòng thành công',
             html,
         },
         'Booking created email'
@@ -115,14 +115,14 @@ export const sendPaymentSuccessEmail = async ({ user, booking, hotel }) => {
                     <tr><td style="padding: 6px 0;"><strong>Số tiền đã thanh toán:</strong></td><td><strong>${Number(booking.totalPrice).toLocaleString('vi-VN')} ${currency}</strong></td></tr>
                     <tr><td style="padding: 6px 0;"><strong>Trạng thái đơn:</strong></td><td style="color: #059669;"><strong>Đã xác nhận & Đã thanh toán</strong></td></tr>
                 </table>
-                <p style="margin-top: 20px;">Chúc bạn có một kỳ nghỉ thật trọn vẹn cùng HomeStay!</p>
+                <p style="margin-top: 20px;">Chúc bạn có một kỳ nghỉ thật trọn vẹn cùng ManhVHomestay!</p>
             </div>
         </div>
     `;
     return safeSendMail(
         {
             to: user?.email,
-            subject: `HomeStay - Thanh toán VNPay thành công đơn #${codeDisplay}`,
+            subject: `ManhVHomestay - Thanh toán VNPay thành công đơn #${codeDisplay}`,
             html,
         },
         'Payment success email'
@@ -134,7 +134,7 @@ export const sendBookingConfirmedEmail = async ({ user, hotel, codeDisplay }) =>
     return safeSendMail(
         {
             to: user?.email,
-            subject: `HomeStay - Đơn đặt phòng #${codeDisplay} đã được xác nhận`,
+            subject: `ManhVHomestay - Đơn đặt phòng #${codeDisplay} đã được xác nhận`,
             html,
         },
         'Confirm booking mail'
@@ -160,7 +160,7 @@ export const sendBookingDetailsEmail = async ({ booking, codeDisplay }) => {
     return safeSendMail(
         {
             to: booking.user?.email,
-            subject: `HomeStay - Thông tin đơn đặt phòng #${codeDisplay}`,
+            subject: `ManhVHomestay - Thông tin đơn đặt phòng #${codeDisplay}`,
             html,
         },
         'Send booking mail'

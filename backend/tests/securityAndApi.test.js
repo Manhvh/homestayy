@@ -65,12 +65,14 @@ describe("HTTP Security, RBAC, Upload Filter & OpenAPI Docs", () => {
         assert.equal(spec.openapi, "3.0.3");
         assert.ok(spec.paths["/api/bookings/book"]);
         assert.ok(spec.paths["/api/payments/vnpay/create"]);
+        assert.ok(spec.paths["/api/admin/revenue"]);
     });
 
     it("protects Admin and Partner endpoints from unauthenticated requests", async () => {
         const protectedEndpoints = [
             "/api/reviews/stats",
             "/api/admin/stats",
+            "/api/admin/revenue",
             "/api/admin/users",
             "/api/admin/hotels",
             "/api/hotels/my-hotel",

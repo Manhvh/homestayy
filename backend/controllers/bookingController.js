@@ -5,41 +5,56 @@ import {
     sendBookingConfirmedEmail,
     sendBookingDetailsEmail,
 } from "../utils/mailService.js";
-import { parseLocalDateOnly, formatDateYMD, buildLast6MonthsRevenue } from "../utils/statsUtils.js";
+import { parseLocalDateOnly, formatDateYMD, buildLast6MonthsRevenue, calcCommission, PLATFORM_COMMISSION_RATE } from "../utils/statsUtils.js";
 import { calculateBookingPrice } from "../utils/pricingUtils.js";
+import { getTomorrowStart, validateBookingStatusTransition } from "../utils/bookingUtils.js";
 
 export const VNPAY_PENDING_TTL_MS = 15 * 60 * 1000; // 15 minutes matching VNPay vnp_ExpireDate
 
 /**
- * Automatically cancel abandoned unpaid VNPay bookings older than 15 minutes
- * so rooms are never locked indefinitely when customers abandon the payment gateway.
+ * Automatically cancel stale unpaid pending bookings:
+ * 1. Abandoned unpaid VNPay bookings older than 15 minutes (matching VNPay vnp_ExpireDate)
+ *    so rooms are never locked indefinitely when customers abandon the payment gateway.
+ * 2. Unpaid pending bookings whose check-out date has arrived or passed (today >= checkOutDate)
+ *    so expired orders cannot remain pending in the past.
  */
-export const expireStaleVnpayBookings = async (transaction = undefined) => {
+export const expireStaleBookings = async (transaction = undefined) => {
     try {
         const cutoff = new Date(Date.now() - VNPAY_PENDING_TTL_MS);
+        const tomorrow = getTomorrowStart(new Date());
         const [affected] = await Booking.update(
             { status: "cancelled" },
             {
                 where: {
-                    paymentMethod: "VNPay",
-                    isPaid: false,
                     status: "pending",
-                    createdAt: { [Op.lt]: cutoff },
+                    isPaid: false,
+                    [Op.or]: [
+                        {
+                            paymentMethod: "VNPay",
+                            createdAt: { [Op.lt]: cutoff },
+                        },
+                        {
+                            checkOutDate: { [Op.lt]: tomorrow },
+                        },
+                    ],
                 },
                 ...(transaction ? { transaction } : {}),
             }
         );
         return affected;
     } catch (error) {
-        console.warn("Expire stale VNPay bookings warning:", error.message);
+        console.warn("Expire stale bookings warning:", error.message);
         return 0;
     }
 };
 
+// Backward-compatible alias
+export const expireStaleVnpayBookings = expireStaleBookings;
+
 // Function to check availability of the room
 const checkAvailability = async ({ checkInDate, checkOutDate, room }) => {
     try {
-        await expireStaleVnpayBookings();
+        await expireStaleBookings();
         const start = parseLocalDateOnly(checkInDate);
         const end = parseLocalDateOnly(checkOutDate);
         if (!start || !end || end <= start) {
@@ -77,7 +92,7 @@ export const getRoomBookedDates = async (req, res) => {
             return res.status(400).json({ success: false, message: "Thiếu mã phòng." });
         }
 
-        await expireStaleVnpayBookings();
+        await expireStaleBookings();
         const today = parseLocalDateOnly(new Date());
 
         const bookings = await Booking.findAll({
@@ -189,8 +204,8 @@ export const createBookings = async (req, res) => {
             });
         }
 
-        // Expire stale unpaid VNPay bookings before checking room conflicts
-        await expireStaleVnpayBookings(t);
+        // Expire stale unpaid VNPay and overdue pending bookings before checking room conflicts
+        await expireStaleBookings(t);
 
         // Perform a locking read on bookings to check conflicts against latest committed state
         const conflictingBooking = await Booking.findOne({
@@ -261,7 +276,7 @@ export const createBookings = async (req, res) => {
 // API to get all bookings for a user
 export const getUserBookings = async (req, res) => {
     try {
-        await expireStaleVnpayBookings();
+        await expireStaleBookings();
         const userId = req.user.id;
         const [bookings, userReviews] = await Promise.all([
             Booking.findAll({
@@ -304,7 +319,7 @@ export const getUserBookings = async (req, res) => {
 // API for Partner / Owner to get all bookings of their homestay
 export const getHotelBookings = async (req, res) => {
     try {
-        await expireStaleVnpayBookings();
+        await expireStaleBookings();
         const hotel = await Hotel.findOne({ where: { ownerId: req.user.id } });
 
         if (!hotel) {
@@ -314,6 +329,9 @@ export const getHotelBookings = async (req, res) => {
                     totalBookings: 0,
                     confirmedBookings: 0,
                     totalRevenue: 0,
+                    commissionRate: PLATFORM_COMMISSION_RATE,
+                    platformCommission: 0,
+                    ownerRevenue: 0,
                     paidRevenue: 0,
                     monthlyRevenue: buildLast6MonthsRevenue([]),
                     bookings: [],
@@ -338,6 +356,11 @@ export const getHotelBookings = async (req, res) => {
             (acc, booking) => acc + (Number(booking.totalPrice) || 0),
             0
         );
+        const platformCommission = confirmedBookingsList.reduce(
+            (acc, booking) => acc + calcCommission(booking.totalPrice),
+            0
+        );
+        const ownerRevenue = totalRevenue - platformCommission;
         const paidRevenue = confirmedBookingsList
             .filter((b) => b.isPaid)
             .reduce((acc, booking) => acc + (Number(booking.totalPrice) || 0), 0);
@@ -349,6 +372,9 @@ export const getHotelBookings = async (req, res) => {
                 totalBookings,
                 confirmedBookings,
                 totalRevenue,
+                commissionRate: PLATFORM_COMMISSION_RATE,
+                platformCommission,
+                ownerRevenue,
                 paidRevenue,
                 monthlyRevenue,
                 bookings,
@@ -389,6 +415,15 @@ export const updateBookingStatus = async (req, res) => {
         if (booking.hotel.ownerId !== req.user.id && req.user.role !== "admin") {
             await t.rollback();
             return res.status(403).json({ success: false, message: "Bạn không có quyền cập nhật đơn đặt phòng này." });
+        }
+
+        const transitionCheck = validateBookingStatusTransition(booking, status);
+        if (!transitionCheck.valid) {
+            await t.rollback();
+            return res.status(400).json({
+                success: false,
+                message: transitionCheck.message,
+            });
         }
 
         // Prevent double-booking if reopening a cancelled booking

@@ -69,6 +69,24 @@ const AdminHotels = () => {
         setRejectionReason(hotel.rejectionReason || '');
     };
 
+    const closeRejectModal = useCallback(() => {
+        if (submittingAction) return;
+        setRejectingHotel(null);
+        setRejectionReason('');
+    }, [submittingAction]);
+
+    useEffect(() => {
+        if (!rejectingHotel && !previewHotel) return;
+        const onKeyDown = (e) => {
+            if (e.key === 'Escape') {
+                if (rejectingHotel) closeRejectModal();
+                else if (previewHotel) setPreviewHotel(null);
+            }
+        };
+        window.addEventListener('keydown', onKeyDown);
+        return () => window.removeEventListener('keydown', onKeyDown);
+    }, [rejectingHotel, previewHotel, closeRejectModal]);
+
     useEffect(() => {
         fetchHotels();
     }, [fetchHotels]);
@@ -288,7 +306,7 @@ const AdminHotels = () => {
                         </button>
 
                         <div className="pr-8">
-                            <p className="text-xs font-semibold text-purple-700 uppercase">Hồ sơ kiểm duyệt Homestay</p>
+                            <p className="text-xs font-semibold text-[#465FFF] uppercase">Hồ sơ kiểm duyệt Homestay</p>
                             <h3 className="text-xl font-bold text-gray-900 mt-1">{previewHotel.name}</h3>
                             <p className="text-xs text-gray-500 mt-0.5">
                                 {previewHotel.address}, {previewHotel.city} • SĐT: {previewHotel.contact}
@@ -386,13 +404,22 @@ const AdminHotels = () => {
             {rejectingHotel && (
                 <div
                     className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
-                    onClick={() => !submittingAction && setRejectingHotel(null)}
+                    onClick={closeRejectModal}
                 >
                     <div
                         className="bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-md p-6 space-y-4 relative"
                         onClick={(e) => e.stopPropagation()}
                     >
-                        <h3 className="text-lg font-bold text-gray-900">Từ chối phê duyệt Homestay</h3>
+                        <button
+                            type="button"
+                            disabled={submittingAction}
+                            onClick={closeRejectModal}
+                            aria-label="Đóng"
+                            className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 text-gray-600 flex items-center justify-center text-xs font-bold cursor-pointer disabled:opacity-50"
+                        >
+                            ✕
+                        </button>
+                        <h3 className="text-lg font-bold text-gray-900 pr-8">Từ chối phê duyệt Homestay</h3>
                         <p className="text-xs text-gray-500">
                             Homestay: <strong className="text-gray-800">{rejectingHotel.name}</strong>
                         </p>
@@ -413,7 +440,7 @@ const AdminHotels = () => {
                             <button
                                 type="button"
                                 disabled={submittingAction}
-                                onClick={() => setRejectingHotel(null)}
+                                onClick={closeRejectModal}
                                 className="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 text-xs font-semibold hover:bg-gray-50 cursor-pointer"
                             >
                                 Hủy

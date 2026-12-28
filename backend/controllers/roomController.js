@@ -1,7 +1,7 @@
 import { Op } from "sequelize";
 import { Hotel, Room, Booking, User, Review } from "../models/index.js";
 import { uploadMultipleImages, deleteCloudinaryImage } from "../middleware/uploadMiddleware.js";
-import { expireStaleVnpayBookings } from "./bookingController.js";
+import { expireStaleBookings } from "./bookingController.js";
 import { parseLocalDateOnly } from "../utils/statsUtils.js";
 import { validateSeasonalPricing, calculateBookingPrice } from "../utils/pricingUtils.js";
 
@@ -68,8 +68,8 @@ export const getRooms = async (req, res) => {
             whereClause.maxGuests = { [Op.gte]: Number(guests) };
         }
 
-        // Exclude rooms that are already booked (auto-expiring stale unpaid VNPay bookings first)
-        await expireStaleVnpayBookings();
+        // Exclude rooms that are already booked (auto-expiring stale VNPay & overdue pending bookings first)
+        await expireStaleBookings();
         let validDateRange = null;
         if (checkIn && checkOut) {
             const start = parseLocalDateOnly(checkIn);

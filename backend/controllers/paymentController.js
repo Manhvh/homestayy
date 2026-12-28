@@ -1,7 +1,8 @@
 import crypto from "crypto";
 import { Booking, Hotel, Room, User } from "../models/index.js";
 import { sendPaymentSuccessEmail } from "../utils/mailService.js";
-import { expireStaleVnpayBookings } from "./bookingController.js";
+import { expireStaleBookings } from "./bookingController.js";
+import { isBookingPastCheckOut, validateBookingPaymentEligibility } from "../utils/bookingUtils.js";
 
 const VNP_RESPONSE_MESSAGES = {
     "00": "Giao dịch thanh toán thành công!",
@@ -132,7 +133,7 @@ export const verifyVnpCallbackQuery = (query, secretKey) => {
 // POST /api/payments/vnpay/create
 export const createVnpayPaymentUrl = async (req, res) => {
     try {
-        await expireStaleVnpayBookings();
+        await expireStaleBookings();
         const { bookingId, bankCode } = req.body;
         if (!bookingId) {
             return res.status(400).json({ success: false, message: "Thiếu mã đơn đặt phòng (bookingId)." });
@@ -156,17 +157,11 @@ export const createVnpayPaymentUrl = async (req, res) => {
             });
         }
 
-        if (booking.status === "cancelled") {
+        const eligibility = validateBookingPaymentEligibility(booking);
+        if (!eligibility.valid) {
             return res.status(400).json({
                 success: false,
-                message: "Đơn đặt phòng đã bị hủy, không thể tiến hành thanh toán.",
-            });
-        }
-
-        if (booking.isPaid) {
-            return res.status(400).json({
-                success: false,
-                message: "Đơn đặt phòng này đã được thanh toán trước đó.",
+                message: eligibility.message,
             });
         }
 
@@ -192,7 +187,7 @@ export const createVnpayPaymentUrl = async (req, res) => {
             vnp_Locale: "vn",
             vnp_CurrCode: "VND",
             vnp_TxnRef: txnRef,
-            vnp_OrderInfo: `Thanh toan dat phong HomeStay ${codeDisplay}`,
+            vnp_OrderInfo: `Thanh toan dat phong ManhVHomestay ${codeDisplay}`,
             vnp_OrderType: "other",
             vnp_Amount: amountVnd * 100,
             vnp_ReturnUrl: returnUrl,
@@ -253,6 +248,14 @@ export const simulateVnpaySandbox = async (req, res) => {
             return res.status(403).json({ success: false, message: "Không có quyền thực hiện thao tác này." });
         }
 
+        const eligibility = validateBookingPaymentEligibility(booking);
+        if (!eligibility.valid) {
+            return res.status(400).json({
+                success: false,
+                message: eligibility.message,
+            });
+        }
+
         const { tmnCode, hashSecret, returnUrl } = getVnpayConfig(req);
         const codeDisplay = booking.bookingCode || booking.id;
         const cleanCode = String(responseCode || "00");
@@ -262,7 +265,7 @@ export const simulateVnpaySandbox = async (req, res) => {
             vnp_BankCode: bankCode || "NCB",
             vnp_BankTranNo: `VNP${Date.now().toString().slice(-8)}`,
             vnp_CardType: "ATM",
-            vnp_OrderInfo: `Thanh toan dat phong HomeStay ${codeDisplay}`,
+            vnp_OrderInfo: `Thanh toan dat phong ManhVHomestay ${codeDisplay}`,
             vnp_PayDate: formatVnpDateGMT7(new Date()),
             vnp_ResponseCode: cleanCode,
             vnp_TmnCode: tmnCode,
@@ -343,6 +346,15 @@ const settleVnpayTransaction = async (vnpParams) => {
             ok: false,
             rspCode: "02",
             message: "Đơn đặt phòng đã bị hủy hoặc quá thời hạn thanh toán (15 phút). Vui lòng đặt phòng mới.",
+            booking,
+        };
+    }
+
+    if (isBookingPastCheckOut(booking)) {
+        return {
+            ok: false,
+            rspCode: "02",
+            message: "Đơn đặt phòng đã đến hoặc quá ngày trả phòng, không thể xác nhận thanh toán.",
             booking,
         };
     }
@@ -435,7 +447,7 @@ export const handleVnpayIpn = async (req, res) => {
         if (result.rspCode === "04") {
             return res.status(200).json({ RspCode: "04", Message: "Invalid amount" });
         }
-        if (result.alreadyPaid) {
+        if (result.alreadyPaid || result.rspCode === "02") {
             return res.status(200).json({ RspCode: "02", Message: "Order already confirmed" });
         }
 

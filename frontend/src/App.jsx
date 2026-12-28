@@ -68,6 +68,7 @@ const OwnerReviews = lazyWithRetry(() => import("./pages/hotelOwner/OwnerReviews
 // Lazy-loaded Admin Pages
 const AdminLayout = lazyWithRetry(() => import("./pages/admin/Layout"), "AdminLayout");
 const AdminDashboard = lazyWithRetry(() => import("./pages/admin/AdminDashboard"), "AdminDashboard");
+const AdminRevenue = lazyWithRetry(() => import("./pages/admin/AdminRevenue"), "AdminRevenue");
 const AdminUsers = lazyWithRetry(() => import("./pages/admin/AdminUsers"), "AdminUsers");
 const AdminHotels = lazyWithRetry(() => import("./pages/admin/AdminHotels"), "AdminHotels");
 const AdminCategories = lazyWithRetry(() => import("./pages/admin/AdminCategories"), "AdminCategories");
@@ -150,6 +151,7 @@ const App = () => {
               {/* Admin Routes */}
               <Route path="/admin" element={<AdminLayout />}>
                 <Route index element={<AdminDashboard />} />
+                <Route path="revenue" element={<AdminRevenue />} />
                 <Route path="users" element={<AdminUsers />} />
                 <Route path="hotels" element={<AdminHotels />} />
                 <Route path="categories" element={<AdminCategories />} />

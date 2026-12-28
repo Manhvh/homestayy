@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { assets, cities as defaultCities } from "../assets/assets";
 import { useAppContext } from "../context/AppContext";
 import toast from "react-hot-toast";
@@ -16,6 +16,29 @@ const HotelRegistration = () => {
   const [submitting, setSubmitting] = useState(false);
 
   const cityOptions = dynamicCities && dynamicCities.length > 0 ? dynamicCities : defaultCities;
+
+  const handleClose = useCallback(() => {
+    if (submitting) return;
+    if (imagePreview) {
+      URL.revokeObjectURL(imagePreview);
+    }
+    setName("");
+    setAddress("");
+    setContact("");
+    setCity("");
+    setDescription("");
+    setImageFile(null);
+    setImagePreview("");
+    setShowHotelRegistration(false);
+  }, [submitting, imagePreview, setShowHotelRegistration]);
+
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") handleClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handleClose]);
 
   useEffect(() => {
     return () => {
@@ -106,7 +129,7 @@ const HotelRegistration = () => {
 
   return (
     <div
-      onClick={() => !submitting && setShowHotelRegistration(false)}
+      onClick={handleClose}
       className="fixed top-0 bottom-0 left-0 right-0 z-100 flex items-center justify-center bg-black/70 backdrop-blur-xs p-4 overflow-y-auto"
     >
       <form
@@ -123,7 +146,7 @@ const HotelRegistration = () => {
         <div className="relative flex flex-col items-center w-full md:w-1/2 p-6 md:p-8 overflow-y-auto">
           <img
             src={assets.closeIcon}
-            onClick={() => !submitting && setShowHotelRegistration(false)}
+            onClick={handleClose}
             alt="close-icon"
             className="absolute top-4 right-4 h-4 w-4 cursor-pointer hover:opacity-75"
           />

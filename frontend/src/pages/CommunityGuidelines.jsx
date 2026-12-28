@@ -5,7 +5,7 @@ const PILLARS = [
   {
     icon: "🤝",
     title: "Tôn Trọng & Không Phân Biệt Đối Xử",
-    desc: "Cộng đồng HomeStay chào đón mọi người không phân biệt giới tính, độ tuổi, tôn giáo, dân tộc hay quốc tịch. Mọi hành vi kỳ thị, quấy rối hoặc ngôn từ xúc phạm đều bị nghiêm cấm hoàn toàn."
+    desc: "Cộng đồng ManhVHomestay chào đón mọi người không phân biệt giới tính, độ tuổi, tôn giáo, dân tộc hay quốc tịch. Mọi hành vi kỳ thị, quấy rối hoặc ngôn từ xúc phạm đều bị nghiêm cấm hoàn toàn."
   },
   {
     icon: "🛡️",
@@ -26,15 +26,15 @@ const PILLARS = [
 
 const CommunityGuidelines = () => {
   return (
-    <div className="min-h-screen bg-gray-50 pt-28 pb-20 px-4 md:px-12 lg:px-20">
+    <div className="min-h-screen bg-gray-50 pt-10 pb-20 px-4 md:px-12 lg:px-20">
       <div className="max-w-5xl mx-auto space-y-12">
         {/* Header */}
         <div className="text-center space-y-3">
           <span className="bg-purple-100 text-purple-700 text-xs font-semibold px-3.5 py-1 rounded-full uppercase tracking-wider">
             Văn Hóa & Quy Tắc Ứng Xử
           </span>
-          <h1 className="text-3xl sm:text-5xl font-playfair font-bold text-gray-900 leading-tight">
-            Tiêu Chuẩn Cộng Đồng HomeStay
+          <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 leading-tight">
+            Tiêu Chuẩn Cộng Đồng ManhVHomestay
           </h1>
           <p className="text-gray-600 max-w-2xl mx-auto text-xs sm:text-sm">
             Một không gian lưu trú tuyệt vời chỉ có thể được tạo nên khi cả du khách và chủ nhà cùng nhau thấu hiểu, tôn trọng và chia sẻ trách nhiệm vì một cộng đồng văn minh.
@@ -58,7 +58,7 @@ const CommunityGuidelines = () => {
           <div className="bg-white p-7 sm:p-8 rounded-3xl border border-gray-200 shadow-sm space-y-5">
             <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
               <span className="text-2xl">🎒</span>
-              <h3 className="text-lg font-bold font-playfair text-gray-900">
+              <h3 className="text-lg font-bold text-gray-900">
                 Dành Cho Du Khách
               </h3>
             </div>
@@ -86,7 +86,7 @@ const CommunityGuidelines = () => {
           <div className="bg-white p-7 sm:p-8 rounded-3xl border border-gray-200 shadow-sm space-y-5">
             <div className="flex items-center gap-3 pb-3 border-b border-gray-100">
               <span className="text-2xl">🏡</span>
-              <h3 className="text-lg font-bold font-playfair text-gray-900">
+              <h3 className="text-lg font-bold text-gray-900">
                 Dành Cho Chủ Homestay
               </h3>
             </div>
@@ -118,7 +118,7 @@ const CommunityGuidelines = () => {
             <h3>Quy Trình Xử Lý Vi Phạm & Báo Cáo Sự Cố</h3>
           </div>
           <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">
-            HomeStay áp dụng chính sách không khoan nhượng đối với các hành vi vi phạm nghiêm trọng Tiêu chuẩn cộng đồng. Tùy theo mức độ vi phạm, tài khoản có thể bị nhắc nhở, tạm ngừng hoạt động hoặc khóa vĩnh viễn trên hệ thống.
+            ManhVHomestay áp dụng chính sách không khoan nhượng đối với các hành vi vi phạm nghiêm trọng Tiêu chuẩn cộng đồng. Tùy theo mức độ vi phạm, tài khoản có thể bị nhắc nhở, tạm ngừng hoạt động hoặc khóa vĩnh viễn trên hệ thống.
           </p>
           <div className="pt-2 flex flex-wrap gap-4 items-center">
             <Link

@@ -196,6 +196,56 @@ const ListRoom = () => {
     }
   };
 
+  const resetAddModalState = useCallback(() => {
+    setAddInputs({ roomType: '', pricePerNight: '', maxGuests: 2 });
+    setAddImages({ 1: null, 2: null, 3: null, 4: null });
+    setAddSelectedAmenities(['Free WiFi', 'Điều hòa 2 chiều']);
+    setAddCustomAmenity('');
+    setAddSeasonalPricing([]);
+    setNewSeason({ name: '', startDate: '', endDate: '', pricePerNight: '' });
+    setShowSeasonSection(false);
+  }, []);
+
+  const handleCloseAddModal = useCallback(() => {
+    if (addLoading) return;
+    setShowAddModal(false);
+    resetAddModalState();
+  }, [addLoading, resetAddModalState]);
+
+  const resetEditModalState = useCallback(() => {
+    setEditForm({
+      roomType: '',
+      pricePerNight: 0,
+      maxGuests: 2,
+      isAvailable: true,
+      amenities: [],
+      seasonalPricing: [],
+    });
+    setEditShowSeasonSection(false);
+    setEditSeasonForm({ name: '', startDate: '', endDate: '', pricePerNight: '' });
+    setEditingSeasonIdx(null);
+    setCustomAmenity('');
+    setNewImages([]);
+  }, []);
+
+  const handleCloseEditModal = useCallback(() => {
+    if (saving) return;
+    setEditingRoom(null);
+    resetEditModalState();
+  }, [saving, resetEditModalState]);
+
+  useEffect(() => {
+    if (!showAddModal && !editingRoom) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (editingRoom) handleCloseEditModal();
+        else if (showAddModal) handleCloseAddModal();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showAddModal, editingRoom, handleCloseAddModal, handleCloseEditModal]);
+
   // Open Add Room Modal
   const handleOpenAdd = () => {
     if (!hotelInfo) {
@@ -203,17 +253,7 @@ const ListRoom = () => {
       navigate('/owner-dashboard/manage-hotel');
       return;
     }
-    setAddInputs({
-      roomType: '',
-      pricePerNight: '',
-      maxGuests: 2,
-    });
-    setAddImages({ 1: null, 2: null, 3: null, 4: null });
-    setAddSelectedAmenities(['Free WiFi', 'Điều hòa 2 chiều']);
-    setAddCustomAmenity('');
-    setAddSeasonalPricing([]);
-    setNewSeason({ name: '', startDate: '', endDate: '', pricePerNight: '' });
-    setShowSeasonSection(false);
+    resetAddModalState();
     setShowAddModal(true);
   };
 
@@ -318,6 +358,7 @@ const ListRoom = () => {
       if (data.success) {
         toast.success(data.message || 'Thêm phòng mới và thiết lập giá thành công!');
         setShowAddModal(false);
+        resetAddModalState();
         fetchRooms();
       } else {
         toast.error(data.message || 'Không thể tạo phòng mới');
@@ -521,6 +562,7 @@ const ListRoom = () => {
         toast.success(data.message || 'Cập nhật thông tin phòng thành công!');
         fetchRooms();
         setEditingRoom(null);
+        resetEditModalState();
       } else {
         toast.error(data.message || 'Không thể cập nhật phòng');
       }
@@ -607,7 +649,7 @@ const ListRoom = () => {
           </button>
           <button
             onClick={handleOpenAdd}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold shadow-sm transition-all cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#465FFF] hover:bg-[#3641F5] text-white rounded-xl text-xs font-semibold shadow-sm transition-all cursor-pointer"
           >
             <span>+</span>
             <span>Thêm phòng mới</span>
@@ -708,7 +750,7 @@ const ListRoom = () => {
             onClick={() => setFilterStatus('all')}
             className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap ${
               filterStatus === 'all'
-                ? 'bg-blue-600 text-white'
+                ? 'bg-[#465FFF] text-white'
                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
             }`}
           >
@@ -798,7 +840,7 @@ const ListRoom = () => {
                       ) : (
                         <button
                           onClick={handleOpenAdd}
-                          className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors cursor-pointer"
+                          className="px-4 py-2 text-xs font-semibold text-white bg-[#465FFF] hover:bg-[#3641F5] rounded-lg shadow-sm transition-colors cursor-pointer"
                         >
                           + Thêm phòng mới ngay
                         </button>
@@ -966,7 +1008,7 @@ const ListRoom = () => {
       {/* Add Room Modal */}
       <AddRoomModal
         show={showAddModal}
-        onClose={() => setShowAddModal(false)}
+        onClose={handleCloseAddModal}
         addLoading={addLoading}
         onSubmit={handleSubmitAddRoom}
         addImages={addImages}
@@ -992,7 +1034,7 @@ const ListRoom = () => {
       {/* Edit Room Modal */}
       <EditRoomModal
         editingRoom={editingRoom}
-        onClose={() => setEditingRoom(null)}
+        onClose={handleCloseEditModal}
         saving={saving}
         onSubmit={handleSaveEdit}
         editForm={editForm}

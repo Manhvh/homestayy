@@ -1,7 +1,14 @@
 import { fn, col } from "sequelize";
 import { User, Hotel, Room, Booking, Review } from "../models/index.js";
-import { buildLast6MonthsRevenue } from "../utils/statsUtils.js";
-import { expireStaleVnpayBookings } from "./bookingController.js";
+import {
+    buildLast6MonthsRevenue,
+    calcCommission,
+    PLATFORM_COMMISSION_RATE,
+    aggregateRevenueByHotel,
+    parseLocalDateOnly,
+    parseYearMonth,
+} from "../utils/statsUtils.js";
+import { expireStaleBookings } from "./bookingController.js";
 
 // GET /api/admin/users
 export const getAllUsers = async (req, res) => {
@@ -188,7 +195,7 @@ export const updateHotelStatus = async (req, res) => {
 // GET /api/admin/stats
 export const getAdminStats = async (req, res) => {
     try {
-        await expireStaleVnpayBookings();
+        await expireStaleBookings();
         const [
             totalUsers,
             totalOwners,
@@ -229,6 +236,8 @@ export const getAdminStats = async (req, res) => {
         const confirmedBookingsList = bookings.filter((b) => b.status === "confirmed");
         const confirmedBookings = confirmedBookingsList.length;
         const totalRevenue = confirmedBookingsList.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+        const platformCommission = confirmedBookingsList.reduce((sum, b) => sum + calcCommission(b.totalPrice), 0);
+        const ownerPayout = totalRevenue - platformCommission;
         const paidBookings = bookings.filter((b) => b.isPaid).length;
         const onlineRevenue = confirmedBookingsList
             .filter((b) => b.isPaid)
@@ -252,6 +261,9 @@ export const getAdminStats = async (req, res) => {
                 confirmedBookings,
                 paidBookings,
                 totalRevenue,
+                commissionRate: PLATFORM_COMMISSION_RATE,
+                platformCommission,
+                ownerPayout,
                 onlineRevenue,
                 monthlyRevenue,
                 totalReviews,
@@ -262,6 +274,77 @@ export const getAdminStats = async (req, res) => {
         });
     } catch (error) {
         console.error("Get admin stats error:", error);
+        res.status(500).json({ success: false, message: error.message });
+    }
+};
+
+// GET /api/admin/revenue
+export const getHotelRevenueStats = async (req, res) => {
+    try {
+        const { month, from, to } = req.query;
+        if (month && !parseYearMonth(month)) {
+            return res.status(400).json({
+                success: false,
+                message: "Tháng thống kê không hợp lệ (YYYY-MM).",
+            });
+        }
+        const fromParsed = from ? parseLocalDateOnly(from) : null;
+        if (from && !fromParsed) {
+            return res.status(400).json({
+                success: false,
+                message: "Ngày bắt đầu không hợp lệ (YYYY-MM-DD).",
+            });
+        }
+        const toParsed = to ? parseLocalDateOnly(to) : null;
+        if (to && !toParsed) {
+            return res.status(400).json({
+                success: false,
+                message: "Ngày kết thúc không hợp lệ (YYYY-MM-DD).",
+            });
+        }
+        if (fromParsed && toParsed && fromParsed > toParsed) {
+            return res.status(400).json({
+                success: false,
+                message: "Ngày bắt đầu không được lớn hơn ngày kết thúc.",
+            });
+        }
+
+        await expireStaleBookings();
+
+        const [hotels, roomCounts, bookings] = await Promise.all([
+            Hotel.findAll({
+                include: [{ model: User, as: "owner", attributes: ["id", "username", "email", "phone", "image"] }],
+                order: [["createdAt", "DESC"]],
+            }),
+            Room.findAll({
+                attributes: ["hotelId", [fn("COUNT", col("id")), "count"]],
+                group: ["hotelId"],
+                raw: true,
+            }),
+            Booking.findAll({
+                attributes: ["id", "hotelId", "totalPrice", "status", "isPaid", "paymentMethod", "createdAt", "checkInDate"],
+                raw: true,
+            }),
+        ]);
+
+        const roomCountMap = new Map(
+            roomCounts.map((row) => [Number(row.hotelId), Number(row.count) || 0])
+        );
+
+        const { summary, hotels: hotelRevenues } = aggregateRevenueByHotel(
+            hotels,
+            bookings,
+            roomCountMap,
+            { month: month || null, fromDate: from || null, toDate: to || null }
+        );
+
+        res.json({
+            success: true,
+            summary,
+            hotels: hotelRevenues,
+        });
+    } catch (error) {
+        console.error("Get hotel revenue stats error:", error);
         res.status(500).json({ success: false, message: error.message });
     }
 };

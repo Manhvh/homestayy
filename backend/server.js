@@ -10,7 +10,7 @@ import { syncDatabase, User } from './models/index.js';
 import { verifyMailer } from './configs/nodemailer.js';
 import { verifyCloudinary, isCloudinaryConfigured } from './configs/cloudinary.js';
 import { seedDatabase } from './database/seeder.js';
-import { expireStaleVnpayBookings } from './controllers/bookingController.js';
+import { expireStaleBookings } from './controllers/bookingController.js';
 import swaggerSpec from './docs/swaggerSpec.js';
 import authRouter from './routes/authRoutes.js';
 import userRouter from './routes/userRoutes.js';
@@ -70,9 +70,9 @@ app.use(express.json({ limit: '2mb' }));
 
 // Swagger / OpenAPI Documentation
 app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
-app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, { customSiteTitle: 'HomeStay API Docs' }));
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, { customSiteTitle: 'ManhVHomestay API Docs' }));
 
-app.get('/', (req, res) => res.send('HomeStay API (MySQL) is working....! Xem tài liệu API tại /api-docs'));
+app.get('/', (req, res) => res.send('ManhVHomestay API (MySQL) is working....! Xem tài liệu API tại /api-docs'));
 app.get('/api/health', (req, res) =>
     res.json({
         status: 'ok',
@@ -141,7 +141,7 @@ export const initServer = async () => {
             console.warn('Auto seed skipped:', seedErr.message);
         }
     }
-    await expireStaleVnpayBookings();
+    await expireStaleBookings();
     await verifyCloudinary();
     await verifyMailer();
 };
@@ -151,9 +151,9 @@ const isDirectRun =
 
 if (isDirectRun) {
     initServer();
-    // Periodically expire abandoned unpaid VNPay bookings every 5 minutes
+    // Periodically expire abandoned unpaid VNPay bookings and overdue pending bookings every 5 minutes
     const cleanupTimer = setInterval(() => {
-        expireStaleVnpayBookings();
+        expireStaleBookings();
     }, 5 * 60 * 1000);
     cleanupTimer.unref();
 

@@ -11,14 +11,14 @@ const BLOG_POSTS = [
     readTime: "5 phút đọc",
     author: "Linh San",
     image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=80",
-    excerpt: "Đà Lạt vào thu mang theo tiết trời se lạnh và những buổi sáng bồng bềnh sương khói. Cùng HomeStay khám phá 10 căn homestay săn mây tuyệt đẹp không thể bỏ lỡ.",
+    excerpt: "Đà Lạt vào thu mang theo tiết trời se lạnh và những buổi sáng bồng bềnh sương khói. Cùng ManhVHomestay khám phá 10 căn homestay săn mây tuyệt đẹp không thể bỏ lỡ.",
     content: [
       "Đà Lạt những ngày cuối thu luôn sở hữu một sức hút kỳ lạ với những tín đồ xê dịch. Khác với sự ồn ào phố thị, trải nghiệm thức giấc giữa lưng chừng đồi, mở rèm cửa là thấy mây luồn qua khung cửa kính mang đến cảm giác an yên khó tả.",
       "Tiêu chí lựa chọn homestay săn mây lý tưởng:",
       "• Vị trí đắc địa: Nằm ở các khu vực như Cầu Đất, Trại Mát hoặc Hoàng Hoa Thám với góc nhìn thung lũng không bị che khuất.",
       "• Không gian ấm cúng: Trang bị hệ thống sưởi, chăn nệm cao cấp cùng ban công uống trà ngắm hoàng hôn.",
       "• Dịch vụ chu đáo: Nhiều homestay có phục vụ cà phê sáng tự pha, bếp nướng BBQ ngoài trời và xe máy cho thuê.",
-      "Khi đặt phòng qua HomeStay, bạn luôn được xem trước ảnh chụp thực tế 360 độ và chính sách hủy phòng linh hoạt để hoàn toàn yên tâm trong mọi kế hoạch."
+      "Khi đặt phòng qua ManhVHomestay, bạn luôn được xem trước ảnh chụp thực tế 360 độ và chính sách hủy phòng linh hoạt để hoàn toàn yên tâm trong mọi kế hoạch."
     ]
   },
   {
@@ -33,7 +33,7 @@ const BLOG_POSTS = [
     excerpt: "Làm thế nào để chọn được căn homestay ưng ý, vừa túi tiền mà không gặp cảnh 'ảnh một đằng thực tế một nẻo'? Dưới đây là 5 kinh nghiệm vàng.",
     content: [
       "Việc đặt phòng homestay online mang lại nhiều thuận tiện nhưng cũng tiềm ẩn rủi ro nếu bạn không tìm hiểu kỹ. Dưới đây là các bước giúp bạn luôn chọn được phòng chuẩn xác:",
-      "1. Ưu tiên các homestay đã được xác thực (Verified): Trên HomeStay, các homestay gắn nhãn Đã duyệt đều đã được đội ngũ quản trị kiểm duyệt hồ sơ đăng ký kinh doanh và chất lượng cơ sở vật chất.",
+      "1. Ưu tiên các homestay đã được xác thực (Verified): Trên ManhVHomestay, các homestay gắn nhãn Đã duyệt đều đã được đội ngũ quản trị kiểm duyệt hồ sơ đăng ký kinh doanh và chất lượng cơ sở vật chất.",
       "2. Đọc kỹ đánh giá từ khách thực tế: Chú ý các bình luận chi tiết về áp lực nước, độ cách âm, tốc độ wifi và thái độ phục vụ của chủ nhà.",
       "3. Đặt phòng trước từ 2 - 3 tuần vào mùa cao điểm để hưởng mức giá ưu đãi và giữ được căn có tầm nhìn đẹp nhất.",
       "4. Trao đổi trước với chủ nhà: Nhắn tin hoặc gọi điện kiểm tra chính sách nhận phòng sớm, quy định mang theo thú cưng hoặc phụ thu trẻ em."
@@ -64,13 +64,13 @@ const BLOG_POSTS = [
     readTime: "3 phút đọc",
     author: "Ban Biên Tập",
     image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80",
-    excerpt: "Chào đón mùa lễ hội cuối năm, HomeStay tung gói ưu đãi đặc quyền dành cho khách hàng đặt phòng sớm tại Hà Nội, Đà Nẵng, Nha Trang và Phú Quốc.",
+    excerpt: "Chào đón mùa lễ hội cuối năm, ManhVHomestay tung gói ưu đãi đặc quyền dành cho khách hàng đặt phòng sớm tại Hà Nội, Đà Nẵng, Nha Trang và Phú Quốc.",
     content: [
-      "Mùa lễ hội cuối năm đang đến rất gần! Để tri ân hàng triệu du khách đã tin tưởng và đồng hành, HomeStay trân trọng giới thiệu chuỗi ưu đãi đặc biệt:",
+      "Mùa lễ hội cuối năm đang đến rất gần! Để tri ân hàng triệu du khách đã tin tưởng và đồng hành, ManhVHomestay trân trọng giới thiệu chuỗi ưu đãi đặc biệt:",
       "• Giảm ngay 15% - 30% cho tất cả đơn đặt phòng từ 3 đêm trở lên thực hiện trước ngày 15/12/2026.",
       "• Miễn phí hủy phòng lên đến 48 giờ trước giờ nhận phòng đối với các homestay áp dụng chính sách Linh hoạt.",
       "• Tặng voucher 200.000 VNĐ cho lần đặt phòng tiếp theo khi đánh giá trải nghiệm lưu trú kèm hình ảnh thực tế.",
-      "Nhanh tay truy cập mục 'Khách sạn & Phòng' để tìm kiếm và giữ chỗ căn phòng mơ ước cho chuyến đi sắp tới của bạn cùng gia đình!"
+      "Nhanh tay truy cập mục 'Phòng & Homestay' để tìm kiếm và giữ chỗ căn phòng mơ ước cho chuyến đi sắp tới của bạn cùng gia đình!"
     ]
   },
   {
@@ -86,7 +86,7 @@ const BLOG_POSTS = [
     content: [
       "Rời khỏi trung tâm thị trấn Sapa náo nhiệt, xuôi theo con dốc uốn lượn xuống thung lũng Mường Hoa, bạn sẽ bắt gặp những bản làng bình yên nằm nép mình bên sườn núi.",
       "Các homestay tại đây được xây dựng từ gỗ pơ-mu tự nhiên, mái ngói rêu phong và cửa sổ lớn mở trọn tầm nhìn ra ruộng bậc thang ngút ngàn. Buổi tối, du khách có thể quây quần bên bếp lửa bập bùng, thưởng thức rượu ngô và nghe các điệu khèn truyền thống.",
-      "HomeStay hợp tác cùng các chủ nhà người H'Mông, Dao Đỏ để mang đến dịch vụ lưu trú tiện nghi nhưng vẫn gìn giữ vẹn nguyên nét sinh hoạt văn hóa độc đáo của đồng bào vùng cao."
+      "ManhVHomestay hợp tác cùng các chủ nhà người H'Mông, Dao Đỏ để mang đến dịch vụ lưu trú tiện nghi nhưng vẫn gìn giữ vẹn nguyên nét sinh hoạt văn hóa độc đáo của đồng bào vùng cao."
     ]
   },
   {
@@ -101,7 +101,7 @@ const BLOG_POSTS = [
     excerpt: "Không cần di chuyển xa, những căn studio và căn hộ homestay mang phong cách tối giản, vintage ngay trung tâm đang là lựa chọn số 1 cho kỳ nghỉ cuối tuần.",
     content: [
       "Staycation – xu hướng nghỉ dưỡng tại chỗ – đang trở thành phong cách sống được giới trẻ và các gia đình trẻ ưa chuộng. Một kỳ nghỉ 2 ngày 1 đêm trong một căn homestay đầy đủ tiện nghi, có bồn tắm thư giãn, máy chiếu phim mini và bếp xinh để tự nấu ăn là liều thuốc nạp năng lượng tuyệt vời.",
-      "Tại Hà Nội và TP. Hồ Chí Minh, HomeStay có hàng trăm lựa chọn homestay boutique tọa lạc ở các khu phố cổ kính hoặc chung cư cao cấp với góc ban công rợp mát cây xanh.",
+      "Tại Hà Nội và TP. Hồ Chí Minh, ManhVHomestay có hàng trăm lựa chọn homestay boutique tọa lạc ở các khu phố cổ kính hoặc chung cư cao cấp với góc ban công rợp mát cây xanh.",
       "Hãy tự thưởng cho mình một cuối tuần thảnh thơi, tách biệt khỏi bộn bề công việc mà không tốn công di chuyển tàu xe!"
     ]
   }
@@ -128,14 +128,14 @@ const Blog = () => {
   const featuredPost = BLOG_POSTS[0];
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-28 pb-20 px-4 md:px-12 lg:px-20">
+    <div className="min-h-screen bg-gray-50 pt-10 pb-20 px-4 md:px-12 lg:px-20">
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Header */}
         <div className="text-center space-y-4">
           <div className="inline-flex items-center gap-2 bg-blue-50 text-blue-700 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider">
             <span>📰 Tin tức & Cẩm nang</span>
           </div>
-          <h1 className="text-3xl md:text-5xl font-playfair font-bold text-gray-900 leading-tight">
+          <h1 className="text-3xl md:text-5xl font-bold text-gray-900 leading-tight">
             Góc Du Lịch & Cảm Hứng Nghỉ Dưỡng
           </h1>
           <p className="text-gray-600 max-w-2xl mx-auto text-sm md:text-base">
@@ -164,7 +164,7 @@ const Blog = () => {
                 <span>•</span>
                 <span>{featuredPost.readTime}</span>
               </div>
-              <h2 className="text-xl md:text-2xl font-bold font-playfair text-gray-900 leading-snug hover:text-blue-600 transition cursor-pointer"
+              <h2 className="text-xl md:text-2xl font-bold text-gray-900 leading-snug hover:text-blue-600 transition cursor-pointer"
                   onClick={() => setActiveArticle(featuredPost)}>
                 {featuredPost.title}
               </h2>
@@ -290,7 +290,7 @@ const Blog = () => {
                 <span className="bg-blue-600 text-white text-xs font-semibold px-3 py-1 rounded-full">
                   {activeArticle.category}
                 </span>
-                <h2 className="text-xl sm:text-2xl font-bold font-playfair leading-tight">
+                <h2 className="text-xl sm:text-2xl font-bold leading-tight">
                   {activeArticle.title}
                 </h2>
                 <div className="flex items-center gap-3 text-xs text-gray-200">

@@ -30,7 +30,7 @@ const ONBOARDING_STEPS = [
   {
     step: "01",
     title: "Đăng Ký Tài Khoản",
-    desc: "Tạo tài khoản miễn phí trên HomeStay chỉ trong 1 phút bằng email hoặc số điện thoại."
+    desc: "Tạo tài khoản miễn phí trên ManhVHomestay chỉ trong 1 phút bằng email hoặc số điện thoại."
   },
   {
     step: "02",
@@ -51,12 +51,12 @@ const ONBOARDING_STEPS = [
 
 const HOST_FAQS = [
   {
-    q: "Phí dịch vụ của HomeStay dành cho chủ nhà là bao nhiêu?",
-    a: "Việc đăng ký mở gian hàng và đăng thông tin homestay trên HomeStay là hoàn toàn miễn phí. Chúng tôi chỉ áp dụng mức phí dịch vụ kết nối rất ưu đãi (từ 8% - 10%) khi có đơn đặt phòng thành công, không phát sinh bất kỳ khoản phí ẩn nào."
+    q: "Phí dịch vụ của ManhVHomestay dành cho chủ nhà là bao nhiêu?",
+    a: "Việc đăng ký mở gian hàng và đăng thông tin homestay trên ManhVHomestay là hoàn toàn miễn phí. ManhVHomestay thu phí dịch vụ (hoa hồng) 30% trên giá trị mỗi đơn đặt phòng được xác nhận thành công; chủ nhà thực nhận 70% còn lại, không phát sinh bất kỳ khoản phí ẩn nào."
   },
   {
     q: "Sau khi gửi hồ sơ, bao lâu thì homestay của tôi được hiển thị?",
-    a: "Đội ngũ kiểm duyệt của HomeStay sẽ xử lý hồ sơ đối tác trong vòng 12 - 24 giờ làm việc. Sau khi hồ sơ được phê duyệt, bạn có thể lập tức đăng phòng và phòng sẽ xuất hiện công khai trên trang tìm kiếm."
+    a: "Đội ngũ kiểm duyệt của ManhVHomestay sẽ xử lý hồ sơ đối tác trong vòng 12 - 24 giờ làm việc. Sau khi hồ sơ được phê duyệt, bạn có thể lập tức đăng phòng và phòng sẽ xuất hiện công khai trên trang tìm kiếm."
   },
   {
     q: "Tôi có thể tự quyết định giá phòng và quy định hủy không?",
@@ -87,7 +87,7 @@ const HostPartners = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-28 pb-20 px-4 md:px-12 lg:px-20">
+    <div className="min-h-screen bg-gray-50 pt-10 pb-20 px-4 md:px-12 lg:px-20">
       <div className="max-w-6xl mx-auto space-y-16">
         {/* Hero Section */}
         <div className="bg-gradient-to-br from-blue-900 via-indigo-900 to-slate-900 rounded-3xl p-8 sm:p-14 text-white shadow-xl relative overflow-hidden">
@@ -96,11 +96,11 @@ const HostPartners = () => {
             <span className="inline-block bg-blue-500/30 text-blue-200 border border-blue-400/30 px-3.5 py-1 rounded-full text-xs font-semibold uppercase tracking-wider">
               Dành cho Chủ Nhà & Đối tác Homestay
             </span>
-            <h1 className="text-3xl sm:text-5xl font-playfair font-bold leading-tight">
+            <h1 className="text-3xl sm:text-5xl font-bold leading-tight">
               Biến Không Gian Của Bạn Thành Nguồn Thu Nhập Bền Vững
             </h1>
             <p className="text-gray-300 text-sm sm:text-base leading-relaxed">
-              Gia nhập mạng lưới hàng nghìn chủ nhà xuất sắc trên toàn quốc cùng HomeStay. Chúng tôi cung cấp giải pháp tiếp thị và phần mềm vận hành giúp bạn lấp đầy phòng trống quanh năm.
+              Gia nhập mạng lưới hàng nghìn chủ nhà xuất sắc trên toàn quốc cùng ManhVHomestay. Chúng tôi cung cấp giải pháp tiếp thị và phần mềm vận hành giúp bạn lấp đầy phòng trống quanh năm.
             </p>
             <div className="pt-2 flex flex-wrap gap-4 items-center">
               <button
@@ -137,8 +137,8 @@ const HostPartners = () => {
         {/* Why Partner Section */}
         <div className="space-y-8">
           <div className="text-center max-w-xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-playfair font-bold text-gray-900">
-              Tại Sao Nên Hợp Tác Cùng HomeStay?
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
+              Tại Sao Nên Hợp Tác Cùng ManhVHomestay?
             </h2>
             <p className="text-gray-600 text-xs sm:text-sm">
               Chúng tôi cung cấp hệ sinh thái toàn diện giúp việc quản lý homestay trở nên nhẹ nhàng và hiệu quả hơn bao giờ hết.
@@ -161,7 +161,7 @@ const HostPartners = () => {
         {/* 4 Step Onboarding */}
         <div className="bg-white rounded-3xl p-8 sm:p-12 border border-gray-200 shadow-sm space-y-8">
           <div className="text-center max-w-xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-playfair font-bold text-gray-900">
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
               Quy Trình Gia Nhập 4 Bước Đơn Giản
             </h2>
             <p className="text-gray-600 text-xs sm:text-sm">
@@ -194,11 +194,11 @@ const HostPartners = () => {
         {/* FAQs for Hosts */}
         <div className="space-y-6 max-w-3xl mx-auto">
           <div className="text-center space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-playfair font-bold text-gray-900">
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
               Câu Hỏi Thường Gặp Của Chủ Nhà
             </h2>
             <p className="text-gray-500 text-xs sm:text-sm">
-              Những thắc mắc phổ biến nhất khi hợp tác cùng nền tảng HomeStay
+              Những thắc mắc phổ biến nhất khi hợp tác cùng nền tảng ManhVHomestay
             </p>
           </div>
 

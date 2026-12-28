@@ -7,6 +7,7 @@ const AdminSidebar = () => {
   const { logout } = useAppContext();
   const adminLinks = [
     { name: "Tổng quan thống kê", path: "/admin", icon: assets.dashboardIcon },
+    { name: "Quản lý Doanh thu", path: "/admin/revenue", icon: assets.totalRevenueIcon },
     { name: "Quản lý Người dùng", path: "/admin/users", icon: assets.userIcon },
     { name: "Duyệt tin Homestay", path: "/admin/hotels", icon: assets.homeIcon },
     { name: "Quản lý Danh mục", path: "/admin/categories", icon: assets.listIcon },
@@ -24,8 +25,8 @@ const AdminSidebar = () => {
             className={({ isActive }) =>
               `flex items-center py-3.5 px-4 md:px-6 gap-3 transition-colors ${
                 isActive 
-                  ? "border-r-4 bg-purple-50 border-purple-600 text-purple-700 font-semibold" 
-                  : "hover:bg-gray-50 text-gray-700"
+                  ? "border-r-4 bg-[#F0F6FF] border-[#003B95] text-[#003B95] font-semibold" 
+                  : "hover:bg-[#F5F5F5] text-[#1A1A1A]"
               }`
             }
           >

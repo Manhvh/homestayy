@@ -1,59 +1,81 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
-import { assets } from '../assets/assets'
+import BrandLogo from './BrandLogo'
 
 const Footer = () => {
   return (
-    <div className=' bg-[#F6F9FC] text-gray-500/80 pt-8 px-6 md:px-16 lg:px-24 xl:px-32'>
-            <div className='flex flex-wrap justify-between gap-12 md:gap-6'>
-                <div className='max-w-80'>
-                    <Link to="/">
-                      <img src={assets.logo} alt="logo" className='invert mb-3 h-8 md:h-9 cursor-pointer' />
-                    </Link>
-                    <p className='text-sm leading-relaxed'>
-                        Khám phá những điểm dừng chân tuyệt vời nhất, từ những homestay thơ mộng đến các biệt thự nghỉ dưỡng sang trọng.
-                    </p>
-                    <div className='flex items-center gap-3 mt-4'>
-                        {/* Instagram */}
-                        <img src={assets.instagramIcon} alt="instagram" className='w-6'/>
-                        {/* Facebook */}
-                        <img src={assets.facebookIcon} alt="facebook" className='w-6'/>
-                        {/* Twitter */}
-                        <img src={assets.twitterIcon} alt="twitter" className='w-6'/>
-                        {/* LinkedIn */}
-                        <img src={assets.linkendinIcon} alt="linkedIn" />
-                    </div>
-                </div>
+    <footer className="bg-[#F5F5F5] border-t border-[#E7E7E7] text-[#595959]">
+      {/* Main Columns */}
+      <div className="max-w-[1140px] mx-auto px-4 pt-10 pb-8">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-8 text-sm">
+          {/* Column 1: Support */}
+          <div>
+            <h3 className="font-bold text-[#1A1A1A] mb-3">Hỗ trợ</h3>
+            <ul className="space-y-2 text-[13px]">
+              <li><Link to="/help-center" className="hover:text-[#006CE4] hover:underline">Trung tâm trợ giúp</Link></li>
+              <li><Link to="/cancellation-policy" className="hover:text-[#006CE4] hover:underline">Quy định hủy phòng</Link></li>
+              <li><Link to="/contact" className="hover:text-[#006CE4] hover:underline">Liên hệ hỗ trợ 24/7</Link></li>
+              <li><Link to="/community-guidelines" className="hover:text-[#006CE4] hover:underline">Tiêu chuẩn cộng đồng</Link></li>
+            </ul>
+          </div>
 
-                <div>
-                    <p className=' font-playfair text-lg text-gray-800 font-bold'>VỀ CHÚNG TÔI</p>
-                    <ul className='mt-3 flex flex-col gap-2 text-sm'>
-                        <li><Link to="/about" className="hover:text-blue-600 transition">Giới thiệu</Link></li>
-                        <li><Link to="/experience" className="hover:text-blue-600 transition">Trải nghiệm</Link></li>
-                        <li><Link to="/rooms" className="hover:text-blue-600 transition">Danh sách phòng</Link></li>
-                        <li><Link to="/blog" className="hover:text-blue-600 transition">Tin tức & Blog</Link></li>
-                        <li><Link to="/host-partners" className="hover:text-blue-600 transition">Đối tác chủ nhà</Link></li>
-                    </ul>
-                </div>
+          {/* Column 2: Discover */}
+          <div>
+            <h3 className="font-bold text-[#1A1A1A] mb-3">Khám phá</h3>
+            <ul className="space-y-2 text-[13px]">
+              <li><Link to="/rooms" className="hover:text-[#006CE4] hover:underline">Tất cả Homestay & Phòng</Link></li>
+              <li><Link to="/rooms?destination=%C4%90%C3%A0%20L%E1%BA%A1t" className="hover:text-[#006CE4] hover:underline">Homestay Đà Lạt</Link></li>
+              <li><Link to="/rooms?destination=Ph%C3%BA%20Qu%E1%BB%91c" className="hover:text-[#006CE4] hover:underline">Nghỉ dưỡng Phú Quốc</Link></li>
+              <li><Link to="/experience" className="hover:text-[#006CE4] hover:underline">Trải nghiệm bản địa</Link></li>
+              <li><Link to="/blog" className="hover:text-[#006CE4] hover:underline">Cẩm nang du lịch</Link></li>
+            </ul>
+          </div>
 
-                <div>
-                    <p className='font-playfair text-lg text-gray-800 font-bold'>HỖ TRỢ KHÁCH HÀNG</p>
-                    <ul className='mt-3 flex flex-col gap-2 text-sm'>
-                        <li><Link to="/help-center" className="hover:text-blue-600 transition">Trung tâm trợ giúp</Link></li>
-                        <li><Link to="/privacy-policy" className="hover:text-blue-600 transition">Chính sách bảo mật</Link></li>
-                        <li><Link to="/cancellation-policy" className="hover:text-blue-600 transition">Quy định hủy phòng</Link></li>
-                        <li><Link to="/contact" className="hover:text-blue-600 transition">Liên hệ hỗ trợ</Link></li>
-                        <li><Link to="/community-guidelines" className="hover:text-blue-600 transition">Tiêu chuẩn cộng đồng</Link></li>
-                    </ul>
-                </div>
+          {/* Column 3: Terms & Privacy */}
+          <div>
+            <h3 className="font-bold text-[#1A1A1A] mb-3">Điều khoản & bảo mật</h3>
+            <ul className="space-y-2 text-[13px]">
+              <li><Link to="/privacy-policy" className="hover:text-[#006CE4] hover:underline">Chính sách bảo mật</Link></li>
+              <li><Link to="/cancellation-policy" className="hover:text-[#006CE4] hover:underline">Điều khoản hoàn tiền VNPay</Link></li>
+              <li><Link to="/community-guidelines" className="hover:text-[#006CE4] hover:underline">Quy tắc đánh giá xác thực</Link></li>
+            </ul>
+          </div>
 
-            </div>
-            <hr className='border-gray-300 mt-8' />
-            <div className='flex flex-col md:flex-row gap-2 items-center justify-between py-5 text-xs text-gray-500'>
-                <p>© {new Date().getFullYear()} HomeStay. Bảo lưu mọi quyền.</p>
-                <p> Hệ thống đặt phòng Homestay trực tuyến </p>
-            </div>
+          {/* Column 4: Partners */}
+          <div>
+            <h3 className="font-bold text-[#1A1A1A] mb-3">Dành cho đối tác</h3>
+            <ul className="space-y-2 text-[13px]">
+              <li><Link to="/host-partners" className="hover:text-[#006CE4] hover:underline">Đăng ký Homestay</Link></li>
+              <li><Link to="/owner-dashboard" className="hover:text-[#006CE4] hover:underline">Đăng nhập Kênh Chủ nhà</Link></li>
+              <li><Link to="/help-center" className="hover:text-[#006CE4] hover:underline">Trợ giúp đối tác</Link></li>
+            </ul>
+          </div>
+
+          {/* Column 5: About */}
+          <div className="col-span-2 sm:col-span-1">
+            <h3 className="font-bold text-[#1A1A1A] mb-3">Về ManhVHomestay</h3>
+            <ul className="space-y-2 text-[13px]">
+              <li><Link to="/about" className="hover:text-[#006CE4] hover:underline">Về chúng tôi</Link></li>
+              <li><Link to="/contact" className="hover:text-[#006CE4] hover:underline">Hợp tác truyền thông</Link></li>
+              <li><Link to="/my-bookings" className="hover:text-[#006CE4] hover:underline">Tra cứu đơn đặt phòng</Link>
+              </li>
+              <li>
+                <Link to="/" onClick={() => window.scrollTo(0, 0)} aria-label="ManhVHomestay">
+                  <BrandLogo variant="dark"/>
+                </Link>
+              </li>
+            </ul>
+          </div>
         </div>
+
+        {/* Bottom Copyright */}
+        <div className="mt-5 text-center text-xs text-[#595959] space-y-1">
+          <p>
+            ManhVHomestay © {new Date().getFullYear()} — Nền tảng đặt phòng Homestay & nghỉ dưỡng trực tuyến
+          </p>
+        </div>
+      </div>
+    </footer>
   )
 }
 

@@ -245,7 +245,7 @@ const ScheduleCalendar = () => {
                             onClick={() => setFilterStatus(st)}
                             className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition cursor-pointer ${
                                 filterStatus === st
-                                    ? 'bg-blue-600 text-white shadow-xs'
+                                    ? 'bg-[#465FFF] text-white shadow-xs'
                                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                             }`}
                         >
@@ -345,7 +345,7 @@ const ScheduleCalendar = () => {
                                             <span
                                                 className={`text-xs font-bold w-6 h-6 rounded-full flex items-center justify-center ${
                                                     isToday
-                                                        ? 'bg-blue-600 text-white'
+                                                        ? 'bg-[#465FFF] text-white'
                                                         : cell.inCurrentMonth
                                                         ? 'text-gray-800'
                                                         : 'text-gray-400'
@@ -405,7 +405,7 @@ const ScheduleCalendar = () => {
                                 Đã hủy (Cancelled)
                             </span>
                             <span className="flex items-center gap-1.5">
-                                <span className="w-3 h-3 rounded-full bg-blue-600" />
+                                <span className="w-3 h-3 rounded-full bg-[#465FFF]" />
                                 Hôm nay
                             </span>
                         </div>

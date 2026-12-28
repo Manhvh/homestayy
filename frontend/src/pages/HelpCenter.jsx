@@ -8,8 +8,8 @@ const HELP_TOPICS = [
     icon: "🧳",
     questions: [
       {
-        q: "Làm thế nào để tìm kiếm và đặt phòng trên HomeStay?",
-        a: "Bạn chỉ cần nhập điểm đến mong muốn (tỉnh/thành phố hoặc tên homestay), chọn ngày nhận phòng, ngày trả phòng và số lượng khách tại thanh tìm kiếm ở Trang chủ hoặc mục 'Khách sạn & Phòng'. Sau khi chọn được căn phòng ưng ý, bấm 'Xem chi tiết' rồi chọn 'Đặt phòng ngay' để hoàn tất đơn đặt."
+        q: "Làm thế nào để tìm kiếm và đặt phòng trên ManhVHomestay?",
+        a: "Bạn chỉ cần nhập điểm đến mong muốn (tỉnh/thành phố hoặc tên homestay), chọn ngày nhận phòng, ngày trả phòng và số lượng khách tại thanh tìm kiếm ở Trang chủ hoặc mục 'Phòng & Homestay'. Sau khi chọn được căn phòng ưng ý, bấm 'Xem chỗ trống' rồi chọn 'Đặt phòng' để hoàn tất đơn đặt."
       },
       {
         q: "Thời gian nhận phòng (Check-in) và trả phòng (Check-out) là khi nào?",
@@ -17,7 +17,7 @@ const HELP_TOPICS = [
       },
       {
         q: "Làm sao để biết đơn đặt phòng của tôi đã được xác nhận thành công?",
-        a: "Sau khi gửi yêu cầu đặt phòng, bạn sẽ nhận được thông báo trạng thái 'Đang chờ duyệt' hoặc 'Đã duyệt'. Hệ thống sẽ tự động gửi email thông báo chi tiết mã đơn đặt phòng (bookingCode). Bạn cũng có thể kiểm tra trực tiếp bất cứ lúc nào trong mục 'Chuyến đi của tôi' khi đăng nhập tài khoản."
+        a: "Sau khi gửi yêu cầu đặt phòng, hệ thống sẽ tự động gửi email thông báo chi tiết mã đơn đặt phòng (bookingCode). Nếu thanh toán trực tuyến qua VNPay thành công, đơn sẽ chuyển ngay sang trạng thái 'Đã duyệt'; nếu thanh toán tại chỗ nghỉ, đơn ở trạng thái 'Đang chờ duyệt' chờ chủ nhà xác nhận. Bạn có thể theo dõi bất cứ lúc nào trong mục 'Đặt chỗ & Chuyến đi'."
       }
     ]
   },
@@ -27,12 +27,12 @@ const HELP_TOPICS = [
     icon: "💳",
     questions: [
       {
-        q: "HomeStay hỗ trợ những phương thức thanh toán nào?",
-        a: "Hiện tại chúng tôi đang chỉ hỗ trợ thanh toán tiền mặt tại quầy lễ tân."
+        q: "ManhVHomestay hỗ trợ những phương thức thanh toán nào?",
+        a: "ManhVHomestay hiện hỗ trợ hai phương thức thanh toán linh hoạt: (1) Thanh toán trực tuyến qua cổng VNPay (tích hợp chuẩn v2.1.0 bảo mật chữ ký số HMAC-SHA512, tự động xác nhận đơn tức thời) và (2) Thanh toán trực tiếp tại Homestay khi nhận phòng."
       },
       {
         q: "Giá phòng hiển thị trên website đã bao gồm thuế và phí chưa?",
-        a: "Toàn bộ giá phòng niêm yết trên HomeStay là giá trọn gói cơ bản cho số lượng khách tiêu chuẩn của phòng. Nếu bạn có yêu cầu thêm người ngoài sức chứa tiêu chuẩn hoặc sử dụng dịch vụ phụ trợ (bếp BBQ, dịch vụ giặt ủi, thuê xe máy), mức phụ thu sẽ được thỏa thuận trực tiếp cùng chủ nhà."
+        a: "Toàn bộ giá phòng niêm yết trên ManhVHomestay là giá trọn gói cơ bản cho số lượng khách tiêu chuẩn của phòng. Nếu bạn có yêu cầu thêm người ngoài sức chứa tiêu chuẩn hoặc sử dụng dịch vụ phụ trợ (bếp BBQ, dịch vụ giặt ủi, thuê xe máy), mức phụ thu sẽ được thỏa thuận trực tiếp cùng chủ nhà."
       },
       {
         q: "Tôi có thể yêu cầu xuất hóa đơn giá trị gia tăng (VAT) không?",
@@ -47,7 +47,7 @@ const HELP_TOPICS = [
     questions: [
       {
         q: "Tôi có thể hủy đơn đặt phòng của mình không?",
-        a: "Có. Bạn hoàn toàn có thể hủy đơn đặt phòng trong mục 'Chuyến đi của tôi' trước thời điểm nhận phòng. Tùy thuộc vào thời gian bạn bấm hủy so với ngày nhận phòng, mức hoàn tiền sẽ áp dụng theo 'Quy định hủy phòng' cụ thể của từng homestay."
+        a: "Có. Bạn hoàn toàn có thể hủy đơn đặt phòng trong mục 'Đặt chỗ & Chuyến đi' trước thời điểm nhận phòng. Nếu hủy đơn đã thanh toán VNPay, hệ thống tự động ghi nhận trạng thái 'Chờ hoàn tiền VNPay' để chủ nhà xử lý và xác nhận hoàn trả minh bạch."
       },
       {
         q: "Thời gian xử lý hoàn tiền là bao lâu?",
@@ -55,7 +55,7 @@ const HELP_TOPICS = [
       },
       {
         q: "Nếu xảy ra thiên tai hoặc hoãn chuyến bay thì có được hoàn 100% không?",
-        a: "Trong các trường hợp bất khả kháng (bão lũ, thiên tai, dịch bệnh hoặc hủy chuyến bay có xác nhận của hãng hàng không), HomeStay sẽ hỗ trợ làm việc với chủ nhà để miễn phí hủy 100% hoặc hỗ trợ dời ngày lưu trú miễn phí cho du khách."
+        a: "Trong các trường hợp bất khả kháng (bão lũ, thiên tai, dịch bệnh hoặc hủy chuyến bay có xác nhận của hãng hàng không), ManhVHomestay sẽ hỗ trợ làm việc với chủ nhà để miễn phí hủy 100% hoặc hỗ trợ dời ngày lưu trú miễn phí cho du khách."
       }
     ]
   },
@@ -100,7 +100,7 @@ const HelpCenter = () => {
   }, [searchKey, activeTab]);
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-28 pb-20 px-4 md:px-12 lg:px-20">
+    <div className="min-h-screen bg-gray-50 pt-10 pb-20 px-4 md:px-12 lg:px-20">
       <div className="max-w-5xl mx-auto space-y-12">
         {/* Hero Search Section */}
         <div className="bg-gradient-to-r from-blue-700 via-indigo-700 to-purple-800 rounded-3xl p-8 sm:p-12 text-white text-center space-y-6 shadow-lg">
@@ -108,7 +108,7 @@ const HelpCenter = () => {
             <span className="bg-white/20 text-white text-xs font-semibold px-3.5 py-1 rounded-full uppercase tracking-wider">
               Trung Tâm Hỗ Trợ Khách Hàng
             </span>
-            <h1 className="text-3xl sm:text-4xl font-playfair font-bold">
+            <h1 className="text-3xl sm:text-4xl font-bold">
               Chúng Tôi Có Thể Giúp Gì Cho Bạn?
             </h1>
             <p className="text-blue-100 text-xs sm:text-sm">
@@ -180,7 +180,7 @@ const HelpCenter = () => {
               <div key={topic.id} className="space-y-3">
                 <div className="flex items-center gap-2 pb-1 border-b border-gray-200">
                   <span className="text-xl">{topic.icon}</span>
-                  <h3 className="font-playfair font-bold text-gray-900 text-lg sm:text-xl">
+                  <h3 className=" font-bold text-gray-900 text-lg sm:text-xl">
                     {topic.title}
                   </h3>
                 </div>
@@ -221,11 +221,11 @@ const HelpCenter = () => {
         {/* Quick Contact Cards */}
         <div className="bg-white rounded-3xl p-6 sm:p-10 border border-gray-200 shadow-sm space-y-6">
           <div className="text-center space-y-1">
-            <h3 className="text-xl sm:text-2xl font-playfair font-bold text-gray-900">
+            <h3 className="text-xl sm:text-2xl font-bold text-gray-900">
               Vẫn Chưa Tìm Thấy Câu Trả Lời?
             </h3>
             <p className="text-gray-500 text-xs sm:text-sm">
-              Đội ngũ chăm sóc khách hàng của HomeStay luôn sẵn sàng đồng hành cùng bạn 24/7.
+              Đội ngũ chăm sóc khách hàng của ManhVHomestay luôn sẵn sàng đồng hành cùng bạn 24/7.
             </p>
           </div>
 

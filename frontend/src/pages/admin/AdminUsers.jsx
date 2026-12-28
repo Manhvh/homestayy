@@ -178,7 +178,7 @@ const AdminUsers = () => {
                                                         <div className="flex items-center gap-1.5">
                                                             <p className="font-semibold text-gray-900">{user.username}</p>
                                                             {isSelf && (
-                                                                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-purple-100 text-purple-700 border border-purple-200">
+                                                                <span className="px-1.5 py-0.5 text-[10px] font-bold rounded bg-purple-100 text-[#465FFF] border border-purple-200">
                                                                     Bạn
                                                                 </span>
                                                             )}

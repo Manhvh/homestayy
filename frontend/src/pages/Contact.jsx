@@ -70,7 +70,7 @@ const Contact = () => {
     setSubmitting(true);
     setTimeout(() => {
       setSubmitting(false);
-      toast.success("Gửi yêu cầu hỗ trợ thành công! Đội ngũ HomeStay sẽ liên hệ với bạn trong vòng 2 giờ.");
+      toast.success("Gửi yêu cầu hỗ trợ thành công! Đội ngũ ManhVHomestay sẽ liên hệ với bạn trong vòng 2 giờ.");
       setFormData({
         fullName: "",
         email: "",
@@ -83,15 +83,15 @@ const Contact = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-28 pb-20 px-4 md:px-12 lg:px-20">
+    <div className="min-h-screen bg-gray-50 pt-10 pb-20 px-4 md:px-12 lg:px-20">
       <div className="max-w-6xl mx-auto space-y-12">
         {/* Header */}
         <div className="text-center space-y-3">
           <span className="bg-blue-100 text-blue-700 text-xs font-semibold px-3.5 py-1 rounded-full uppercase tracking-wider">
             Kết Nối Nhanh Chóng
           </span>
-          <h1 className="text-3xl sm:text-5xl font-playfair font-bold text-gray-900 leading-tight">
-            Liên Hệ Với Đội Ngũ HomeStay
+          <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 leading-tight">
+            Liên Hệ Với Đội Ngũ ManhVHomestay
           </h1>
           <p className="text-gray-600 max-w-2xl mx-auto text-xs sm:text-sm">
             Chúng tôi luôn lắng nghe và sẵn sàng giải đáp mọi thắc mắc của bạn về kỳ nghỉ, thủ tục đặt phòng hoặc hợp tác phát triển homestay.
@@ -131,7 +131,7 @@ const Contact = () => {
           {/* Support Form */}
           <div className="lg:col-span-7 bg-white p-6 sm:p-10 rounded-3xl border border-gray-200 shadow-sm space-y-6">
             <div className="space-y-1">
-              <h2 className="text-xl sm:text-2xl font-bold font-playfair text-gray-900">
+              <h2 className="text-xl sm:text-2xl font-bold text-gray-900">
                 Gửi Tin Nhắn Cho Chúng Tôi
               </h2>
               <p className="text-gray-500 text-xs">
@@ -243,8 +243,8 @@ const Contact = () => {
               <span className="bg-blue-500/30 text-blue-200 text-[11px] font-semibold px-3 py-1 rounded-full">
                 Cam Kết Dịch Vụ
               </span>
-              <h3 className="text-xl sm:text-2xl font-playfair font-bold">
-                HomeStay Customer Care
+              <h3 className="text-xl sm:text-2xl font-bold">
+                ManhVHomestay Customer Care
               </h3>
               <p className="text-gray-300 text-xs leading-relaxed">
                 Đội ngũ chăm sóc khách hàng của chúng tôi được đào tạo bài bản, tận tâm và cam kết giải quyết mọi vấn đề của bạn trong thời gian nhanh nhất:

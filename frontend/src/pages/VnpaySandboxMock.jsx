@@ -9,7 +9,7 @@ const VnpaySandboxMock = () => {
 
   const txnRef = searchParams.get("vnp_TxnRef") || "";
   const amount = Math.round(Number(searchParams.get("vnp_Amount") || 0) / 100);
-  const orderInfo = searchParams.get("vnp_OrderInfo") || "Thanh toán đơn đặt phòng HomeStay";
+  const orderInfo = searchParams.get("vnp_OrderInfo") || "Thanh toán đơn đặt phòng ManhVHomestay";
   // const secureHash = searchParams.get("vnp_SecureHash") || "";
 
   const [bankCode, setBankCode] = useState("NCB");
@@ -49,7 +49,7 @@ const VnpaySandboxMock = () => {
 
   if (!txnRef) {
     return (
-      <div className="min-h-[70vh] pt-32 pb-20 px-4 flex flex-col items-center justify-center text-center">
+      <div className="min-h-[70vh] pt-12 pb-20 px-4 flex flex-col items-center justify-center text-center">
         <p className="text-gray-700 font-bold text-lg mb-2">Phiên thanh toán không hợp lệ</p>
         <button
           type="button"
@@ -63,7 +63,7 @@ const VnpaySandboxMock = () => {
   }
 
   return (
-    <div className="min-h-[85vh] pt-28 pb-16 px-4 bg-slate-100 flex items-center justify-center">
+    <div className="min-h-[85vh] pt-10 pb-16 px-4 bg-[#F5F5F5] flex items-center justify-center">
       <div className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-blue-100 overflow-hidden">
         {/* VNPay Sandbox Header */}
         <div className="bg-gradient-to-r from-[#005BAA] to-[#0073CE] px-6 py-5 text-white flex flex-wrap items-center justify-between gap-2">

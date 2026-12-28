@@ -1,4 +1,5 @@
 import logo from './logo.svg';
+import logoDark from './logo-dark.svg';
 import searchIcon from './searchIcon.svg';
 import userIcon from './userIcon.svg';
 import calenderIcon from './calenderIcon.svg';
@@ -34,6 +35,7 @@ import totalRevenueIcon from './totalRevenueIcon.svg';
 
 export const assets = {
     logo,
+    logoDark,
     searchIcon,
     userIcon,
     calenderIcon,

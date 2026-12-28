@@ -21,8 +21,8 @@ const Sidebar = () => {
           className={({ isActive }) =>
             `flex items-center py-3.5 px-4 md:px-6 gap-3 transition-colors ${
               isActive 
-                ? "border-r-4 bg-blue-50 border-blue-600 text-blue-600 font-semibold" 
-                : "hover:bg-gray-50 text-gray-700"
+                ? "border-r-4 bg-[#F0F6FF] border-[#003B95] text-[#003B95] font-semibold" 
+                : "hover:bg-[#F5F5F5] text-[#1A1A1A]"
             }`
           }
         >

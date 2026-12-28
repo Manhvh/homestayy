@@ -24,14 +24,14 @@ const DataProtection = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 pt-28 pb-20 px-4 md:px-12 lg:px-20">
+    <div className="min-h-screen bg-gray-50 pt-10 pb-20 px-4 md:px-12 lg:px-20">
       <div className="max-w-6xl mx-auto space-y-10">
         {/* Header */}
         <div className="text-center space-y-3">
           <span className="bg-blue-100 text-blue-700 text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wider">
             Tài Liệu Pháp Lý & An Toàn
           </span>
-          <h1 className="text-3xl sm:text-5xl font-playfair font-bold text-gray-900">
+          <h1 className="text-3xl sm:text-5xl font-bold text-gray-900">
             Chính Sách Bảo Mật Thông Tin
           </h1>
           <p className="text-gray-500 text-xs sm:text-sm">
@@ -73,11 +73,11 @@ const DataProtection = () => {
           <div className="lg:col-span-8 bg-white p-6 sm:p-10 rounded-3xl border border-gray-200 shadow-sm space-y-8 text-gray-700 text-xs sm:text-sm leading-relaxed">
             {/* Section 1 */}
             <section id="intro" className="space-y-3 pt-2">
-              <h2 className="text-lg sm:text-xl font-bold font-playfair text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 1. Giới Thiệu Chung
               </h2>
               <p>
-                Chào mừng bạn đến với <strong>HomeStay</strong> (gọi tắt là "chúng tôi", "nền tảng"). HomeStay cam kết tôn trọng và bảo vệ tối đa quyền riêng tư cùng dữ liệu cá nhân của mọi du khách và đối tác chủ nhà khi sử dụng dịch vụ của chúng tôi.
+                Chào mừng bạn đến với <strong>ManhVHomestay</strong> (gọi tắt là "chúng tôi", "nền tảng"). ManhVHomestay cam kết tôn trọng và bảo vệ tối đa quyền riêng tư cùng dữ liệu cá nhân của mọi du khách và đối tác chủ nhà khi sử dụng dịch vụ của chúng tôi.
               </p>
               <p>
                 Chính sách bảo mật này giải thích rõ ràng cách thức chúng tôi thu thập, lưu trữ, sử dụng và bảo đảm an toàn thông tin của bạn khi truy cập website hoặc sử dụng các dịch vụ đặt phòng trực tuyến.
@@ -86,7 +86,7 @@ const DataProtection = () => {
 
             {/* Section 2 */}
             <section id="collection" className="space-y-3 pt-4 border-t border-gray-100">
-              <h2 className="text-lg sm:text-xl font-bold font-playfair text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 2. Thu Thập Dữ Liệu Cá Nhân
               </h2>
               <p>Chúng tôi chỉ thu thập những thông tin thực sự cần thiết nhằm phục vụ cho quy trình đặt phòng và chăm sóc khách hàng, bao gồm:</p>
@@ -100,7 +100,7 @@ const DataProtection = () => {
 
             {/* Section 3 */}
             <section id="purpose" className="space-y-3 pt-4 border-t border-gray-100">
-              <h2 className="text-lg sm:text-xl font-bold font-playfair text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 3. Mục Đích Sử Dụng Dữ Liệu
               </h2>
               <p>Dữ liệu được thu thập được sử dụng cho các mục đích chính đáng sau:</p>
@@ -114,11 +114,11 @@ const DataProtection = () => {
 
             {/* Section 4 */}
             <section id="sharing" className="space-y-3 pt-4 border-t border-gray-100">
-              <h2 className="text-lg sm:text-xl font-bold font-playfair text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 4. Chia Sẻ Thông Tin Với Bên Thứ Ba
               </h2>
               <p className="font-semibold text-gray-900">
-                HomeStay cam kết KHÔNG bán, cho thuê hay thương mại hóa thông tin cá nhân của bạn cho bất kỳ bên thứ ba nào vì mục đích quảng cáo độc lập.
+                ManhVHomestay cam kết KHÔNG bán, cho thuê hay thương mại hóa thông tin cá nhân của bạn cho bất kỳ bên thứ ba nào vì mục đích quảng cáo độc lập.
               </p>
               <p>Thông tin chỉ được chia sẻ trong các phạm vi giới hạn sau:</p>
               <ul className="list-disc pl-5 space-y-1.5">
@@ -129,11 +129,11 @@ const DataProtection = () => {
 
             {/* Section 5 */}
             <section id="security" className="space-y-3 pt-4 border-t border-gray-100">
-              <h2 className="text-lg sm:text-xl font-bold font-playfair text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 5. Lưu Trữ & An Toàn Bảo Mật
               </h2>
               <p>
-                Toàn bộ dữ liệu mật khẩu được mã hóa an toàn bằng thuật toán mã hóa một chiều (scrypt) trước khi ghi nhận vào cơ sở dữ liệu. Mọi đường truyền dữ liệu giữa trình duyệt của bạn và máy chủ HomeStay đều được bảo vệ bằng giao thức mã hóa HTTPS/SSL tiêu chuẩn cao.
+                Toàn bộ dữ liệu mật khẩu được mã hóa an toàn bằng thuật toán mã hóa một chiều (scrypt) trước khi ghi nhận vào cơ sở dữ liệu. Mọi đường truyền dữ liệu giữa trình duyệt của bạn và máy chủ ManhVHomestay đều được bảo vệ bằng giao thức mã hóa HTTPS/SSL tiêu chuẩn cao.
               </p>
               <p>
                 Máy chủ lưu trữ được đặt tại các trung tâm dữ liệu bảo mật, có tường lửa giám sát 24/7 và sao lưu định kỳ nhằm ngăn chặn nguy cơ thất thoát dữ liệu.
@@ -142,7 +142,7 @@ const DataProtection = () => {
 
             {/* Section 6 */}
             <section id="cookies" className="space-y-3 pt-4 border-t border-gray-100">
-              <h2 className="text-lg sm:text-xl font-bold font-playfair text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 6. Cookie & Công Nghệ Theo Dõi
               </h2>
               <p>
@@ -152,7 +152,7 @@ const DataProtection = () => {
 
             {/* Section 7 */}
             <section id="user-rights" className="space-y-3 pt-4 border-t border-gray-100">
-              <h2 className="text-lg sm:text-xl font-bold font-playfair text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 7. Quyền Của Người Dùng Đối Với Dữ Liệu
               </h2>
               <p>Bạn có toàn quyền thực hiện các thao tác sau đối với dữ liệu của mình:</p>
@@ -165,14 +165,14 @@ const DataProtection = () => {
 
             {/* Section 8 */}
             <section id="contact" className="space-y-3 pt-4 border-t border-gray-100">
-              <h2 className="text-lg sm:text-xl font-bold font-playfair text-gray-900">
+              <h2 className="text-lg sm:text-xl font-bold text-gray-900">
                 8. Cập Nhật Chính Sách & Thông Tin Liên Hệ
               </h2>
               <p>
                 Chính sách bảo mật này có thể được điều chỉnh theo thời gian để phù hợp với quy định pháp luật và sự phát triển của nền tảng. Các thay đổi quan trọng sẽ được thông báo trực tiếp trên website.
               </p>
               <div className="p-4 bg-gray-50 rounded-2xl border border-gray-200 space-y-1 text-xs">
-                <p><strong>Bộ phận Bảo mật & Dữ liệu HomeStay</strong></p>
+                <p><strong>Bộ phận Bảo mật & Dữ liệu ManhVHomestay</strong></p>
                 <p>Email: <a href="mailto:privacy@homestay.vn" className="text-blue-600">privacy@homestay.vn</a></p>
                 <p>Hotline: 1900 6868</p>
                 <p>Địa chỉ: Tòa nhà Innovation, Cầu Giấy, Hà Nội</p>

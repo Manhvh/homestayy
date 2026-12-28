@@ -1,18 +1,24 @@
-import React, { useEffect, useState, useCallback, useMemo } from "react";
+import React, { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { assets, facilityIcons, roomCommonData } from "../assets/assets";
 import { useAppContext } from "../context/AppContext";
 import Pagination from "../components/Pagination";
 import HotelCard from "../components/HotelCard";
 import BookingModal from "../components/BookingModal";
-import { parseLocalDateOnly, formatLocalDateYMD, getLocalTodayYMD } from "../utils/formatters";
+import {
+  parseLocalDateOnly,
+  formatLocalDateYMD,
+  getLocalTodayYMD,
+  applyBookingDraftToSearchParams,
+  clearBookingDraftFromSearchParams,
+} from "../utils/formatters";
 import toast from "react-hot-toast";
 
 const REVIEW_PAGE_SIZE = 10;
 
 const RoomDetails = () => {
   const { id } = useParams();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const { rooms, getToken, axios, navigate, user, currency, openLoginModal, searchDates, setSearchDates } = useAppContext();
 
   const initialCheckIn = searchParams.get("checkIn") || searchDates?.checkIn || "";
@@ -27,19 +33,37 @@ const RoomDetails = () => {
   const [guests, setGuests] = useState(initialGuests);
   const [showBookingModal, setShowBookingModal] = useState(false);
 
-  // Sync checkInDate, checkOutDate, guests when URL searchParams or searchDates change
-  useEffect(() => {
-    const urlCheckIn = searchParams.get("checkIn") || searchDates?.checkIn || "";
-    const urlCheckOut = searchParams.get("checkOut") || searchDates?.checkOut || "";
-    const urlGuests = Number(searchParams.get("guests") || searchDates?.guests || 1);
+  const prevRoomIdRef = useRef(id);
+  const latestDraftSourceRef = useRef({ searchParams, searchDates });
+  latestDraftSourceRef.current = { searchParams, searchDates };
 
-    if (urlCheckIn) setCheckInDate(urlCheckIn);
-    if (urlCheckOut) setCheckOutDate(urlCheckOut);
-    if (urlGuests) {
-      const maxG = room?.maxGuests || 8;
-      setGuests(Math.min(Math.max(1, urlGuests), maxG));
+  // Re-initialize booking draft only when switching to a different room route (/rooms/:id)
+  useEffect(() => {
+    if (prevRoomIdRef.current === id) return;
+    prevRoomIdRef.current = id;
+    const { searchParams: params, searchDates: saved } = latestDraftSourceRef.current;
+    setShowBookingModal(false);
+    setIsAvailable(false);
+    setIsBooked(false);
+    setCheckInDate(params.get("checkIn") || saved?.checkIn || "");
+    setCheckOutDate(params.get("checkOut") || saved?.checkOut || "");
+    setGuests(Math.max(1, Number(params.get("guests") || saved?.guests || 1)));
+  }, [id]);
+
+  // Clamp guests once room maxGuests loads
+  useEffect(() => {
+    if (room?.maxGuests) {
+      setGuests((prev) => Math.min(Math.max(1, Number(prev) || 1), room.maxGuests));
     }
-  }, [searchParams, searchDates, room?.maxGuests]);
+  }, [room?.maxGuests]);
+
+  const handleSyncBookingDraft = useCallback(
+    (patch) => {
+      setSearchDates(patch);
+      setSearchParams((prev) => applyBookingDraftToSearchParams(prev, patch), { replace: true });
+    },
+    [setSearchDates, setSearchParams]
+  );
 
   const [isAvailable, setIsAvailable] = useState(false);
   const [isCheckingAvailability, setIsCheckingAvailability] = useState(false);
@@ -50,12 +74,19 @@ const RoomDetails = () => {
   const [loadingBookedDates, setLoadingBookedDates] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState("Pay At Hotel");
 
-  // Close modal helper
+  // Close modal helper: reset booking form state & draft URL params cleanly
   const closeModal = useCallback(() => {
-    if (!isLoading && !isBooking) {
-      setShowBookingModal(false);
-    }
-  }, [isLoading, isBooking]);
+    if (isLoading || isBooking) return;
+    setShowBookingModal(false);
+    setCheckInDate("");
+    setCheckOutDate("");
+    setGuests(1);
+    setPaymentMethod("Pay At Hotel");
+    setIsAvailable(false);
+    setIsBooked(false);
+    setSearchDates({ checkIn: "", checkOut: "", guests: 1 });
+    setSearchParams((prev) => clearBookingDraftFromSearchParams(prev), { replace: true });
+  }, [isLoading, isBooking, setSearchDates, setSearchParams]);
 
   // Lock body scroll and listen for Escape key when modal is open
   useEffect(() => {
@@ -304,12 +335,9 @@ const RoomDetails = () => {
       }
 
       const maxAllowed = room?.maxGuests || 2;
-      if (guests > maxAllowed) {
+      const guestCount = Math.max(1, Number(guests) || 1);
+      if (guestCount > maxAllowed) {
         toast.error(`Phòng này chỉ phục vụ tối đa ${maxAllowed} người. Vui lòng chọn số lượng khách phù hợp.`);
-        return;
-      }
-      if (guests < 1) {
-        toast.error("Số lượng khách tối thiểu là 1 người.");
         return;
       }
 
@@ -324,7 +352,7 @@ const RoomDetails = () => {
           room: roomId,
           checkInDate,
           checkOutDate,
-          guests,
+          guests: guestCount,
           paymentMethod,
         },
         {
@@ -480,7 +508,7 @@ const RoomDetails = () => {
   const activeImage = mainImage || roomImages[0] || assets.roomImg1;
 
   return (
-    <div className="py-28 md:py-35 px-4 md:px-16 lg:px-24 xl:px-32 max-w-7xl mx-auto">
+    <div className="py-8 md:py-10 px-4 max-w-[1140px] mx-auto">
       {/* Owner / Admin Preview Notice if Homestay is Pending or Rejected */}
       {!isHotelApproved && (
         <div className="mb-6 p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs sm:text-sm font-medium">
@@ -493,13 +521,16 @@ const RoomDetails = () => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-6 border-b border-gray-100">
         <div>
           <div className="flex items-center gap-2.5 flex-wrap">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-playfair font-bold text-gray-900 tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 tracking-tight">
               {hotelInfo.name || "Homestay"}
             </h1>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 whitespace-nowrap">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-[4px] text-xs font-bold bg-[#003B95] text-white whitespace-nowrap">
+              Genius
+            </span>
+            <span className="inline-flex items-center px-2.5 py-1 rounded-[4px] text-xs font-semibold bg-[#F0F6FF] text-[#003B95] border border-[#CBE0FF] whitespace-nowrap">
               {room.roomType}
             </span>
-            <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 whitespace-nowrap">
+            <span className="inline-flex items-center px-2.5 py-1 rounded-[4px] text-xs font-semibold bg-[#F5F5F5] text-[#1A1A1A] border border-[#E7E7E7] whitespace-nowrap">
               Tối đa {room.maxGuests || 2} người
             </span>
           </div>
@@ -559,7 +590,7 @@ const RoomDetails = () => {
       {/* Room highlights & Pricing */}
       <div className="flex flex-col md:flex-row md:justify-between items-start mt-10 gap-6 border-b border-gray-200 pb-8">
         <div className="flex-1">
-          <h2 className="text-2xl font-bold font-playfair text-gray-800 mb-4">
+          <h2 className="text-2xl font-bold text-gray-800 mb-4">
             Tiện nghi & Dịch vụ nổi bật
           </h2>
           <div className="flex flex-wrap items-center gap-3">
@@ -573,23 +604,23 @@ const RoomDetails = () => {
           </div>
         </div>
 
-        <div className="bg-blue-50 border border-blue-200 p-6 rounded-2xl md:min-w-[300px] w-full md:w-auto shadow-sm">
-          <p className="text-xs text-blue-700 uppercase font-semibold mb-1">Giá tiêu chuẩn</p>
+        <div className="bg-[#F0F6FF] border border-[#CBE0FF] p-6 rounded-[8px] md:min-w-[310px] w-full md:w-auto shadow-xs">
+          <p className="text-xs text-[#003B95] uppercase font-bold mb-1">Giá tiêu chuẩn</p>
           <div className="flex items-baseline gap-1">
-            <span className="text-3xl font-extrabold text-gray-900">
+            <span className="text-3xl font-extrabold text-[#1A1A1A]">
               {Number(room.pricePerNight).toLocaleString("vi-VN")} {currency}
             </span>
-            <span className="text-gray-500 text-sm">/ đêm</span>
+            <span className="text-[#595959] text-sm">/ đêm</span>
           </div>
 
           {/* Seasonal pricing info if available */}
           {room.seasonalPricing && room.seasonalPricing.length > 0 && (
-            <div className="mt-4 pt-3 border-t border-blue-200 text-xs">
-              <p className="font-semibold text-blue-900 mb-1">Bảng giá theo mùa / dịp lễ:</p>
+            <div className="mt-4 pt-3 border-t border-[#CBE0FF] text-xs">
+              <p className="font-bold text-[#003B95] mb-1">Bảng giá theo mùa / dịp lễ:</p>
               {room.seasonalPricing.map((s, idx) => (
-                <div key={idx} className="flex justify-between text-gray-600 py-0.5">
+                <div key={idx} className="flex justify-between text-[#1A1A1A] py-0.5">
                   <span>{s.name}:</span>
-                  <strong className="text-gray-900">
+                  <strong className="text-[#003B95]">
                     {Number(s.pricePerNight).toLocaleString("vi-VN")} {currency} / đêm
                   </strong>
                 </div>
@@ -602,7 +633,7 @@ const RoomDetails = () => {
             type="button"
             onClick={handleOpenBookingModal}
             disabled={isLoading || isBooking || isBooked || !isHotelApproved}
-            className="w-full mt-5 px-5 py-3.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-xl shadow-md hover:shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5 active:translate-y-0 text-sm"
+            className="w-full mt-5 px-5 py-3.5 bg-[#006CE4] hover:bg-[#0057B8] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold rounded-[4px] shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer text-sm"
           >
             <span>
               {!isHotelApproved
@@ -628,7 +659,7 @@ const RoomDetails = () => {
       {/* About Homestay & Local Experience */}
       <div className="mt-10 p-6 md:p-8 bg-white rounded-2xl border border-gray-200 shadow-xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-xl font-bold font-playfair text-gray-900">
+          <h3 className="text-xl font-bold text-gray-900">
             Giới thiệu về {hotelInfo.name || "Homestay"} & Không gian lưu trú
           </h3>
           <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100">
@@ -665,7 +696,7 @@ const RoomDetails = () => {
 
       {/* Common specifications */}
       <div className="mt-10 space-y-4">
-        <h3 className="text-xl font-bold font-playfair text-gray-800">Quy định & Tiêu chuẩn</h3>
+        <h3 className="text-xl font-bold text-gray-800">Quy định & Tiêu chuẩn</h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {roomCommonData.map((spec, index) => (
             <div key={index} className="flex items-start gap-3 p-4 rounded-xl bg-gray-50 border border-gray-100">
@@ -699,7 +730,7 @@ const RoomDetails = () => {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <p className="text-xl font-bold text-gray-900">
-                  Chủ nhà: {hotelInfo.owner?.username || "Chủ nhà HomeStay"}
+                  Chủ nhà: {hotelInfo.owner?.username || "Chủ nhà ManhVHomestay"}
                 </p>
                 <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
                   Chủ nhà xác thực
@@ -727,7 +758,7 @@ const RoomDetails = () => {
                     </span>
                   </>
                 ) : (
-                  <span>Chủ nhà mới tham gia hệ thống HomeStay</span>
+                  <span>Chủ nhà mới tham gia hệ thống ManhVHomestay</span>
                 )}
               </div>
             </div>
@@ -758,7 +789,7 @@ const RoomDetails = () => {
       <div className="mt-14 pt-10 border-t border-gray-200">
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
           <div>
-            <h2 className="text-2xl font-bold font-playfair text-gray-900">
+            <h2 className="text-2xl font-bold text-gray-900">
               Đánh giá từ khách hàng ({totalReviews})
             </h2>
             <div className="flex items-center gap-2 mt-1">
@@ -921,11 +952,11 @@ const RoomDetails = () => {
         <div className="mt-16 pt-10 border-t border-gray-200">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
             <div>
-              <h2 className="text-2xl font-bold font-playfair text-gray-900">
+              <h2 className="text-2xl font-bold text-gray-900">
                 Các Phòng Tương Tự Có Thể Bạn Sẽ Thích
               </h2>
               <p className="text-sm text-gray-500 mt-1">
-                Gợi ý các lựa chọn lưu trú khác tại {hotelInfo.city || "cùng khu vực"} và hệ thống HomeStay
+                Gợi ý các lựa chọn lưu trú khác tại {hotelInfo.city || "cùng khu vực"} và hệ thống ManhVHomestay
               </p>
             </div>
             <button
@@ -989,7 +1020,7 @@ const RoomDetails = () => {
         setCheckOutDate={setCheckOutDate}
         guests={guests}
         setGuests={setGuests}
-        setSearchDates={setSearchDates}
+        setSearchDates={handleSyncBookingDraft}
         bookedDates={bookedDates}
         loadingBookedDates={loadingBookedDates}
         paymentMethod={paymentMethod}

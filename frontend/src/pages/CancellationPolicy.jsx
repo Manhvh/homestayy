@@ -47,7 +47,7 @@ const STEPS = [
   {
     step: "1",
     title: "Truy Cập 'Chuyến Đi Của Tôi'",
-    desc: "Đăng nhập tài khoản HomeStay, nhấp vào tên của bạn ở góc phải màn hình và chọn 'Chuyến đi của tôi'."
+    desc: "Đăng nhập tài khoản ManhVHomestay, nhấp vào tài khoản của bạn ở góc phải màn hình và chọn 'Đặt chỗ & Chuyến đi'."
   },
   {
     step: "2",
@@ -68,18 +68,18 @@ const STEPS = [
 
 const CancellationPolicy = () => {
   return (
-    <div className="min-h-screen bg-gray-50 pt-28 pb-20 px-4 md:px-12 lg:px-20">
+    <div className="min-h-screen bg-gray-50 pt-10 pb-20 px-4 md:px-12 lg:px-20">
       <div className="max-w-5xl mx-auto space-y-12">
         {/* Header */}
         <div className="text-center space-y-3">
           <span className="bg-amber-100 text-amber-800 text-xs font-semibold px-3.5 py-1 rounded-full uppercase tracking-wider">
             Minh Bạch & Rõ Ràng
           </span>
-          <h1 className="text-3xl sm:text-5xl font-playfair font-bold text-gray-900 leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-bold text-gray-900 leading-tight">
             Quy Định & Chính Sách Hủy Phòng
           </h1>
           <p className="text-gray-600 max-w-2xl mx-auto text-xs sm:text-sm">
-            HomeStay xây dựng quy định hủy phòng công bằng nhằm bảo vệ tối đa quyền lợi cho du khách, đồng thời tôn trọng công sức chuẩn bị phòng ốc của chủ homestay.
+            ManhVHomestay xây dựng quy định hủy phòng công bằng nhằm bảo vệ tối đa quyền lợi cho du khách, đồng thời tôn trọng công sức chuẩn bị phòng ốc của chủ homestay.
           </p>
         </div>
 
@@ -97,7 +97,7 @@ const CancellationPolicy = () => {
                   </span>
                 </div>
                 <div>
-                  <h3 className={`text-lg font-bold font-playfair ${tier.headerColor}`}>
+                  <h3 className={`text-lg font-bold ${tier.headerColor}`}>
                     {tier.name}
                   </h3>
                   <p className="text-gray-500 text-xs mt-1 leading-relaxed">
@@ -125,7 +125,7 @@ const CancellationPolicy = () => {
         {/* Steps to Cancel */}
         <div className="bg-white rounded-3xl p-8 sm:p-12 border border-gray-200 shadow-sm space-y-8">
           <div className="text-center max-w-xl mx-auto space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-playfair font-bold text-gray-900">
+            <h2 className="text-2xl sm:text-3xl font-bold text-gray-900">
               Quy Trình Hủy Phòng Trực Tuyến
             </h2>
             <p className="text-gray-500 text-xs sm:text-sm">
@@ -159,12 +159,12 @@ const CancellationPolicy = () => {
         <div className="bg-gradient-to-br from-slate-900 to-blue-950 rounded-3xl p-8 sm:p-10 text-white space-y-5 shadow-md">
           <div className="flex items-center gap-3">
             <span className="text-3xl">⛈️</span>
-            <h3 className="text-xl sm:text-2xl font-playfair font-bold">
+            <h3 className="text-xl sm:text-2xl font-bold">
               Chính Sách Trong Trường Hợp Bất Khả Kháng
             </h3>
           </div>
           <p className="text-gray-300 text-xs sm:text-sm leading-relaxed">
-            Nếu chuyến đi của bạn không thể thực hiện do các nguyên nhân bất khả kháng nằm ngoài tầm kiểm soát (thiên tai, bão lụt gây cấm tàu thuyền, sạt lở đường xá hoặc hủy chuyến bay do thời tiết xấu), HomeStay sẽ can thiệp hỗ trợ tối đa:
+            Nếu chuyến đi của bạn không thể thực hiện do các nguyên nhân bất khả kháng nằm ngoài tầm kiểm soát (thiên tai, bão lụt gây cấm tàu thuyền, sạt lở đường xá hoặc hủy chuyến bay do thời tiết xấu), ManhVHomestay sẽ can thiệp hỗ trợ tối đa:
           </p>
           <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm text-gray-200">
             <li>Làm việc với chủ homestay để <strong>hoàn tiền 100%</strong> hoặc bảo lưu số tiền cọc cho kỳ nghỉ tiếp theo.</li>
