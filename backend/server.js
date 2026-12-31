@@ -54,6 +54,18 @@ const authRateLimiter = rateLimit({
     },
 });
 
+// Rate limiting on booking creation to mitigate room-hoarding abuse
+const bookingRateLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000, // 15 minutes
+    max: process.env.NODE_ENV === 'test' ? 1000 : 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: {
+        success: false,
+        message: 'Bạn đã gửi quá nhiều yêu cầu đặt phòng trong thời gian ngắn. Vui lòng thử lại sau ít phút.',
+    },
+});
+
 // Serve uploaded images statically with defense-in-depth anti-XSS headers
 app.use(
     '/uploads',
@@ -86,6 +98,7 @@ app.use('/api/auth/register', authRateLimiter);
 app.use('/api/auth/send-verify-code', authRateLimiter);
 app.use('/api/auth/forgot-password', authRateLimiter);
 app.use('/api/auth/reset-password', authRateLimiter);
+app.use('/api/bookings/book', bookingRateLimiter);
 
 app.use('/api/auth', authRouter);
 app.use('/api/user', userRouter);

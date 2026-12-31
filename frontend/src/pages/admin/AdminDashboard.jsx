@@ -39,7 +39,7 @@ const AdminDashboard = () => {
         fetchStats();
     }, [fetchStats]);
 
-    const commissionPct = Math.round((stats?.commissionRate ?? 0.3) * 100);
+    const commissionPct = Math.round((stats?.commissionRate ?? 0.08) * 100);
 
     const handleExportCsv = () => {
         if (!stats) return;

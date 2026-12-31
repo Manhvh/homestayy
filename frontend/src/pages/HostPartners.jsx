@@ -52,7 +52,7 @@ const ONBOARDING_STEPS = [
 const HOST_FAQS = [
   {
     q: "Phí dịch vụ của ManhVHomestay dành cho chủ nhà là bao nhiêu?",
-    a: "Việc đăng ký mở gian hàng và đăng thông tin homestay trên ManhVHomestay là hoàn toàn miễn phí. ManhVHomestay thu phí dịch vụ (hoa hồng) 30% trên giá trị mỗi đơn đặt phòng được xác nhận thành công; chủ nhà thực nhận 70% còn lại, không phát sinh bất kỳ khoản phí ẩn nào."
+    a: "Việc đăng ký mở gian hàng và đăng thông tin homestay trên ManhVHomestay là hoàn toàn miễn phí. ManhVHomestay thu phí dịch vụ (hoa hồng) 8% trên giá trị mỗi đơn đặt phòng được xác nhận thành công; chủ nhà thực nhận 92% còn lại, không phát sinh bất kỳ khoản phí ẩn nào."
   },
   {
     q: "Sau khi gửi hồ sơ, bao lâu thì homestay của tôi được hiển thị?",

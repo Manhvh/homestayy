@@ -28,8 +28,12 @@ const Booking = sequelize.define("Booking", {
         allowNull: false,
     },
     totalPrice: {
-        type: DataTypes.DOUBLE,
+        type: DataTypes.DECIMAL(12, 0),
         allowNull: false,
+        get() {
+            const val = this.getDataValue("totalPrice");
+            return val === null || val === undefined ? val : Number(val);
+        },
     },
     guests: {
         type: DataTypes.INTEGER,

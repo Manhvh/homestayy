@@ -23,7 +23,7 @@ const Dashboard = () => {
     totalBookings: 0,
     confirmedBookings: 0,
     totalRevenue: 0,
-    commissionRate: 0.3,
+    commissionRate: 0.08,
     platformCommission: 0,
     ownerRevenue: 0,
     paidRevenue: 0,
@@ -54,7 +54,7 @@ const Dashboard = () => {
           totalBookings: data.dashboardData?.totalBookings || 0,
           confirmedBookings: data.dashboardData?.confirmedBookings || 0,
           totalRevenue: data.dashboardData?.totalRevenue || 0,
-          commissionRate: data.dashboardData?.commissionRate ?? 0.3,
+          commissionRate: data.dashboardData?.commissionRate ?? 0.08,
           platformCommission: data.dashboardData?.platformCommission || 0,
           ownerRevenue: data.dashboardData?.ownerRevenue || 0,
           paidRevenue: data.dashboardData?.paidRevenue || 0,
@@ -207,7 +207,7 @@ const Dashboard = () => {
     return filteredBookings.slice(startIndex, startIndex + PAGE_SIZE);
   }, [filteredBookings, currentPage]);
 
-  const commissionPct = Math.round((dashboardData.commissionRate ?? 0.3) * 100);
+  const commissionPct = Math.round((dashboardData.commissionRate ?? 0.08) * 100);
 
   const handleExportCsv = () => {
     const todayStr = new Date().toISOString().split("T")[0];

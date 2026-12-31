@@ -92,7 +92,7 @@ const AdminRevenue = () => {
     const currentYearMonth = useMemo(() => getCurrentYearMonth(), []);
 
     const [hotels, setHotels] = useState([]);
-    const [commissionRate, setCommissionRate] = useState(0.3);
+    const [commissionRate, setCommissionRate] = useState(0.08);
     const [loading, setLoading] = useState(true);
 
     const [selectedMonth, setSelectedMonth] = useState(currentYearMonth);
@@ -103,7 +103,7 @@ const AdminRevenue = () => {
     const [currentPage, setCurrentPage] = useState(1);
     const [selectedHotel, setSelectedHotel] = useState(null);
 
-    const commissionPct = Math.round((commissionRate ?? 0.3) * 100);
+    const commissionPct = Math.round((commissionRate ?? 0.08) * 100);
     const ownerPct = 100 - commissionPct;
     const monthLabel = formatMonthLabel(selectedMonth);
 
@@ -117,7 +117,7 @@ const AdminRevenue = () => {
             });
             if (data.success) {
                 setHotels(data.hotels || []);
-                setCommissionRate(data.summary?.commissionRate ?? 0.3);
+                setCommissionRate(data.summary?.commissionRate ?? 0.08);
             } else {
                 toast.error(data.message || 'Không thể tải dữ liệu doanh thu.');
             }

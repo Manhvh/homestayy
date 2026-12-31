@@ -54,7 +54,7 @@ CREATE TABLE IF NOT EXISTS `rooms` (
     `id` INT AUTO_INCREMENT NOT NULL,
     `hotelId` INT NOT NULL,
     `roomType` VARCHAR(100) NOT NULL,
-    `pricePerNight` DOUBLE NOT NULL,
+    `pricePerNight` DECIMAL(12, 0) NOT NULL,
     `maxGuests` INT NOT NULL DEFAULT 2,
     `seasonalPricing` JSON DEFAULT (JSON_ARRAY()),
     `amenities` JSON NOT NULL,
@@ -75,7 +75,7 @@ CREATE TABLE IF NOT EXISTS `bookings` (
     `hotelId` INT NOT NULL,
     `checkInDate` DATETIME NOT NULL,
     `checkOutDate` DATETIME NOT NULL,
-    `totalPrice` DOUBLE NOT NULL,
+    `totalPrice` DECIMAL(12, 0) NOT NULL,
     `guests` INT NOT NULL DEFAULT 1,
     `status` ENUM('pending', 'confirmed', 'cancelled') DEFAULT 'pending',
     `paymentMethod` VARCHAR(100) DEFAULT 'Pay At Hotel',
@@ -92,9 +92,9 @@ CREATE TABLE IF NOT EXISTS `bookings` (
     KEY `idx_bookings_hotel_status` (`hotelId`, `status`),
     KEY `idx_bookings_user` (`userId`),
     KEY `idx_bookings_txn_ref` (`transactionRef`),
-    CONSTRAINT `fk_bookings_user` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT `fk_bookings_room` FOREIGN KEY (`roomId`) REFERENCES `rooms` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
-    CONSTRAINT `fk_bookings_hotel` FOREIGN KEY (`hotelId`) REFERENCES `hotels` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+    CONSTRAINT `fk_bookings_user` FOREIGN KEY (`userId`) REFERENCES `users` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT `fk_bookings_room` FOREIGN KEY (`roomId`) REFERENCES `rooms` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE,
+    CONSTRAINT `fk_bookings_hotel` FOREIGN KEY (`hotelId`) REFERENCES `hotels` (`id`) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 5. Bảng đánh giá & phản hồi (Reviews)

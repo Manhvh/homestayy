@@ -1,5 +1,5 @@
 // Platform commission (admin) taken from each confirmed booking; owner keeps the rest.
-export const PLATFORM_COMMISSION_RATE = 0.3;
+export const PLATFORM_COMMISSION_RATE = 0.08;
 export const calcCommission = (amount) => Math.round((Number(amount) || 0) * PLATFORM_COMMISSION_RATE);
 
 /**
@@ -170,7 +170,7 @@ const summarizeHotelMetrics = (hotelRevenues, pick) => {
 };
 
 /**
- * Aggregate revenue, platform commission (30%), and owner payout (70%) per registered homestay.
+ * Aggregate revenue, platform commission (8%), and owner payout (92%) per registered homestay.
  * Computes both selected-month (YYYY-MM) metrics and cumulative all-time metrics.
  * Includes every registered homestay (even those with 0 bookings or pending/rejected status).
  * Only bookings with status === "confirmed" count toward revenue metrics.

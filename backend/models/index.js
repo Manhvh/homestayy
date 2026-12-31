@@ -16,16 +16,16 @@ Hotel.belongsTo(User, { foreignKey: "ownerId", as: "owner" });
 Hotel.hasMany(Room, { foreignKey: "hotelId", as: "rooms", onDelete: "CASCADE" });
 Room.belongsTo(Hotel, { foreignKey: "hotelId", as: "hotel" });
 
-// User <-> Booking
-User.hasMany(Booking, { foreignKey: "userId", as: "bookings", onDelete: "CASCADE" });
+// User <-> Booking (RESTRICT to preserve paid/historical booking records)
+User.hasMany(Booking, { foreignKey: "userId", as: "bookings", onDelete: "RESTRICT" });
 Booking.belongsTo(User, { foreignKey: "userId", as: "user" });
 
-// Room <-> Booking
-Room.hasMany(Booking, { foreignKey: "roomId", as: "bookings", onDelete: "CASCADE" });
+// Room <-> Booking (RESTRICT to preserve paid/historical booking records)
+Room.hasMany(Booking, { foreignKey: "roomId", as: "bookings", onDelete: "RESTRICT" });
 Booking.belongsTo(Room, { foreignKey: "roomId", as: "room" });
 
-// Hotel <-> Booking
-Hotel.hasMany(Booking, { foreignKey: "hotelId", as: "bookings", onDelete: "CASCADE" });
+// Hotel <-> Booking (RESTRICT to preserve paid/historical booking records)
+Hotel.hasMany(Booking, { foreignKey: "hotelId", as: "bookings", onDelete: "RESTRICT" });
 Booking.belongsTo(Hotel, { foreignKey: "hotelId", as: "hotel" });
 
 // User <-> Review

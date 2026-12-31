@@ -747,7 +747,7 @@ export const seedDatabase = async () => {
                 paidAt: null,
                 transactionRef: null,
                 bookingCode: "bk991357",
-                createdAt: formatDate(-1),
+                createdAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
             },
             // 10. Lịch sử đã hoàn tất 2 tháng trước tại Phú Quốc (Villa cao cấp)
             {

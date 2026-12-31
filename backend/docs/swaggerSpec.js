@@ -306,7 +306,7 @@ const swaggerSpec = {
             get: {
                 tags: ["Bookings"],
                 security: [{ bearerAuth: [] }],
-                summary: "Danh sách đơn đặt, doanh thu và biểu đồ 6 tháng của Chủ nhà (Partner) (kèm hoa hồng sàn 30%)",
+                summary: "Danh sách đơn đặt, doanh thu và biểu đồ 6 tháng của Chủ nhà (Partner) (kèm hoa hồng sàn 8%)",
                 responses: { 200: { description: "Dữ liệu dashboard" } },
             },
         },
@@ -449,7 +449,7 @@ const swaggerSpec = {
             get: {
                 tags: ["Admin"],
                 security: [{ bearerAuth: [] }],
-                summary: "Thống kê tổng quan toàn sàn & doanh thu 6 tháng (Admin) (kèm hoa hồng sàn 30%)",
+                summary: "Thống kê tổng quan toàn sàn & doanh thu 6 tháng (Admin) (kèm hoa hồng sàn 8%)",
                 responses: { 200: { description: "Thành công" } },
             },
         },
@@ -457,7 +457,7 @@ const swaggerSpec = {
             get: {
                 tags: ["Admin"],
                 security: [{ bearerAuth: [] }],
-                summary: "Quản lý doanh thu theo tháng và tổng doanh thu lũy kế từ trước tới nay của từng Homestay (Admin, hoa hồng sàn 30%)",
+                summary: "Quản lý doanh thu theo tháng và tổng doanh thu lũy kế từ trước tới nay của từng Homestay (Admin, hoa hồng sàn 8%)",
                 parameters: [
                     { name: "month", in: "query", required: false, schema: { type: "string", example: "2026-12" }, description: "Tháng thống kê (YYYY-MM)" },
                     { name: "from", in: "query", required: false, schema: { type: "string", format: "date" }, description: "Từ ngày (YYYY-MM-DD)" },

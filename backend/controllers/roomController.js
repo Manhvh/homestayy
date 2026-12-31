@@ -282,6 +282,15 @@ export const deleteRoom = async (req, res) => {
             return res.status(404).json({ success: false, message: "Không tìm thấy phòng cần xóa." });
         }
 
+        // Prevent hard-deleting rooms that have existing bookings (preserve payment/audit history)
+        const existingBookingsCount = await Booking.count({ where: { roomId: room.id } });
+        if (existingBookingsCount > 0) {
+            return res.status(409).json({
+                success: false,
+                message: `Không thể xóa phòng vì đã có ${existingBookingsCount} đơn đặt phòng liên quan. Vui lòng chuyển trạng thái phòng sang tạm ngưng phục vụ để bảo toàn lịch sử đơn và đối soát thanh toán.`,
+            });
+        }
+
         const oldImages = Array.isArray(room.images) ? [...room.images] : [];
         await room.destroy();
 

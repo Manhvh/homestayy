@@ -16,8 +16,12 @@ const Room = sequelize.define("Room", {
         allowNull: false,
     },
     pricePerNight: {
-        type: DataTypes.DOUBLE,
+        type: DataTypes.DECIMAL(12, 0),
         allowNull: false,
+        get() {
+            const val = this.getDataValue("pricePerNight");
+            return val === null || val === undefined ? val : Number(val);
+        },
     },
     maxGuests: {
         type: DataTypes.INTEGER,

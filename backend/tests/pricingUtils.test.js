@@ -75,19 +75,19 @@ describe("pricingUtils - Seasonal Pricing & Nightly Breakdown", () => {
         assert.equal(currentBucket.cancelledBookings, 1);
         assert.equal(currentBucket.revenue, 1500000);
         assert.equal(currentBucket.paidRevenue, 1000000);
-        assert.equal(currentBucket.commission, 450000);
-        assert.equal(currentBucket.ownerRevenue, 1050000);
+        assert.equal(currentBucket.commission, 120000);
+        assert.equal(currentBucket.ownerRevenue, 1380000);
     });
 
-    it("calculates 30% platform commission with VND rounding", () => {
-        assert.equal(PLATFORM_COMMISSION_RATE, 0.3);
-        assert.equal(calcCommission(1000000), 300000);
-        assert.equal(calcCommission(333335), 100001);
-        assert.equal(calcCommission(333333), 100000);
+    it("calculates 8% platform commission with VND rounding", () => {
+        assert.equal(PLATFORM_COMMISSION_RATE, 0.08);
+        assert.equal(calcCommission(1000000), 80000);
+        assert.equal(calcCommission(333335), 26667);
+        assert.equal(calcCommission(333331), 26666);
         assert.equal(calcCommission(undefined), 0);
     });
 
-    it("aggregates per-homestay revenue, 30% commission, 70% owner payout, and includes zero-booking homestays", () => {
+    it("aggregates per-homestay revenue, 8% commission, 92% owner payout, and includes zero-booking homestays", () => {
         const now = new Date();
         const sampleHotels = [
             { id: 1, name: "Pine Villa", city: "Da Lat", address: "10 Tran Phu", contact: "0901234567", status: "approved", owner: { id: "u1", username: "Owner One" } },
@@ -112,8 +112,8 @@ describe("pricingUtils - Seasonal Pricing & Nightly Breakdown", () => {
         assert.equal(hotels[0].grossRevenue, 1333333);
         assert.equal(hotels[0].onlineRevenue, 1000000);
         assert.equal(hotels[0].payAtHotelRevenue, 333333);
-        assert.equal(hotels[0].platformCommission, 400000);
-        assert.equal(hotels[0].ownerPayout, 933333);
+        assert.equal(hotels[0].platformCommission, 106667);
+        assert.equal(hotels[0].ownerPayout, 1226666);
         assert.equal(hotels[0].roomCount, 3);
         assert.equal(hotels[0].monthlyRevenue.length, 6);
 
@@ -124,12 +124,12 @@ describe("pricingUtils - Seasonal Pricing & Nightly Breakdown", () => {
         assert.equal(hotels[1].ownerPayout, 0);
         assert.equal(hotels[1].roomCount, 0);
 
-        assert.equal(summary.commissionRate, 0.3);
+        assert.equal(summary.commissionRate, 0.08);
         assert.equal(summary.totalHotels, 2);
         assert.equal(summary.hotelsWithRevenue, 1);
         assert.equal(summary.grossRevenue, 1333333);
-        assert.equal(summary.platformCommission, 400000);
-        assert.equal(summary.ownerPayout, 933333);
+        assert.equal(summary.platformCommission, 106667);
+        assert.equal(summary.ownerPayout, 1226666);
     });
 
     it("filters per-homestay revenue by date range while preserving all registered homestays", () => {
@@ -149,8 +149,8 @@ describe("pricingUtils - Seasonal Pricing & Nightly Breakdown", () => {
 
         assert.equal(hotels.length, 2);
         assert.equal(hotels[0].grossRevenue, 1200000);
-        assert.equal(hotels[0].platformCommission, 360000);
-        assert.equal(hotels[0].ownerPayout, 840000);
+        assert.equal(hotels[0].platformCommission, 96000);
+        assert.equal(hotels[0].ownerPayout, 1104000);
         assert.equal(hotels[1].grossRevenue, 0);
         assert.equal(summary.grossRevenue, 1200000);
         assert.equal(summary.totalHotels, 2);
@@ -175,11 +175,11 @@ describe("pricingUtils - Seasonal Pricing & Nightly Breakdown", () => {
 
         assert.equal(summary.selectedMonth, "2026-12");
         assert.equal(hotels[0].monthly.grossRevenue, 1200000);
-        assert.equal(hotels[0].monthly.platformCommission, 360000);
-        assert.equal(hotels[0].monthly.ownerPayout, 840000);
+        assert.equal(hotels[0].monthly.platformCommission, 96000);
+        assert.equal(hotels[0].monthly.ownerPayout, 1104000);
         assert.equal(hotels[0].allTime.grossRevenue, 2000000);
-        assert.equal(hotels[0].allTime.platformCommission, 600000);
-        assert.equal(hotels[0].allTime.ownerPayout, 1400000);
+        assert.equal(hotels[0].allTime.platformCommission, 160000);
+        assert.equal(hotels[0].allTime.ownerPayout, 1840000);
         assert.equal(summary.monthly.grossRevenue, 1200000);
         assert.equal(summary.allTime.grossRevenue, 2000000);
         assert.equal(hotels[1].allTime.grossRevenue, 0);

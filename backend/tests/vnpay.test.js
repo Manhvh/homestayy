@@ -5,6 +5,7 @@ import {
     buildSignData,
     signHmacSha512,
     verifyVnpCallbackQuery,
+    isSandboxSimulatorEnabled,
 } from "../controllers/paymentController.js";
 
 describe("VNPay Sandbox HMAC-SHA512 Signature Verification", () => {
@@ -58,5 +59,36 @@ describe("VNPay Sandbox HMAC-SHA512 Signature Verification", () => {
         // Missing hash must fail
         const noHash = verifyVnpCallbackQuery(params, TEST_SECRET);
         assert.equal(noHash.valid, false);
+    });
+
+    it("disables local sandbox simulator in production or when real VNPay credentials exist", () => {
+        const prevEnv = {
+            NODE_ENV: process.env.NODE_ENV,
+            VNP_TMN_CODE: process.env.VNP_TMN_CODE,
+            VNP_HASH_SECRET: process.env.VNP_HASH_SECRET,
+            ALLOW_VNPAY_SANDBOX_SIMULATOR: process.env.ALLOW_VNPAY_SANDBOX_SIMULATOR,
+        };
+
+        try {
+            delete process.env.VNP_TMN_CODE;
+            delete process.env.VNP_HASH_SECRET;
+            delete process.env.ALLOW_VNPAY_SANDBOX_SIMULATOR;
+
+            process.env.NODE_ENV = "development";
+            assert.equal(isSandboxSimulatorEnabled(), true);
+
+            process.env.NODE_ENV = "production";
+            assert.equal(isSandboxSimulatorEnabled(), false);
+
+            process.env.NODE_ENV = "development";
+            process.env.VNP_TMN_CODE = "REALTMN01";
+            process.env.VNP_HASH_SECRET = "REALSECRETKEY123456";
+            assert.equal(isSandboxSimulatorEnabled(), false);
+        } finally {
+            for (const [k, v] of Object.entries(prevEnv)) {
+                if (v === undefined) delete process.env[k];
+                else process.env[k] = v;
+            }
+        }
     });
 });

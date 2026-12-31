@@ -1,5 +1,5 @@
 import crypto from "crypto";
-import { Booking, Hotel, Room, User } from "../models/index.js";
+import { Booking, Hotel, Room, User, sequelize } from "../models/index.js";
 import { sendPaymentSuccessEmail } from "../utils/mailService.js";
 import { expireStaleBookings } from "./bookingController.js";
 import { isBookingPastCheckOut, validateBookingPaymentEligibility } from "../utils/bookingUtils.js";
@@ -24,6 +24,20 @@ const hasRealVnpayConfig = () => {
     const tmn = (process.env.VNP_TMN_CODE || "").trim();
     const secret = (process.env.VNP_HASH_SECRET || "").trim();
     return Boolean(tmn && secret && !tmn.startsWith("your_") && !secret.startsWith("your_"));
+};
+
+/**
+ * Local VNPay sandbox simulator is strictly disabled when:
+ * - Real VNPay credentials (VNP_TMN_CODE & VNP_HASH_SECRET) are configured, OR
+ * - Running in production (NODE_ENV === "production") unless explicitly opted in
+ *   for a staging/demo environment via ALLOW_VNPAY_SANDBOX_SIMULATOR="true".
+ */
+export const isSandboxSimulatorEnabled = () => {
+    if (hasRealVnpayConfig()) return false;
+    if (process.env.NODE_ENV === "production" && process.env.ALLOW_VNPAY_SANDBOX_SIMULATOR !== "true") {
+        return false;
+    }
+    return true;
 };
 
 const getVnpayConfig = (req) => {
@@ -171,6 +185,12 @@ export const createVnpayPaymentUrl = async (req, res) => {
         }
 
         const { isReal, tmnCode, hashSecret, vnpUrl, returnUrl, frontendBase } = getVnpayConfig(req);
+        if (!isReal && !isSandboxSimulatorEnabled()) {
+            return res.status(503).json({
+                success: false,
+                message: "Cổng thanh toán VNPay chưa được cấu hình trên môi trường production.",
+            });
+        }
         const now = new Date();
         const expireDate = new Date(now.getTime() + 15 * 60 * 1000);
         const txnRef = `HS${booking.id}T${Date.now()}`;
@@ -224,13 +244,15 @@ export const createVnpayPaymentUrl = async (req, res) => {
 };
 
 // POST /api/payments/vnpay/sandbox-simulate
-// Only enabled when real VNP_TMN_CODE / VNP_HASH_SECRET are not configured (for local testing/demo)
+// Strictly disabled in production and whenever real VNP_TMN_CODE / VNP_HASH_SECRET are configured
 export const simulateVnpaySandbox = async (req, res) => {
     try {
-        if (hasRealVnpayConfig()) {
+        if (!isSandboxSimulatorEnabled()) {
             return res.status(403).json({
                 success: false,
-                message: "Hệ thống đang chạy VNPay Sandbox chính thức, không hỗ trợ giả lập nội bộ.",
+                message: hasRealVnpayConfig()
+                    ? "Hệ thống đang chạy VNPay chính thức, không hỗ trợ giả lập nội bộ."
+                    : "API giả lập thanh toán VNPay bị vô hiệu hóa trong môi trường production.",
             });
         }
 
@@ -286,105 +308,144 @@ export const simulateVnpaySandbox = async (req, res) => {
     }
 };
 
-// Shared settlement logic for both VNPay Return & IPN callbacks
+// Shared settlement logic for both VNPay Return & IPN callbacks (serialized with row lock for strict idempotency)
 const settleVnpayTransaction = async (vnpParams) => {
     const txnRef = vnpParams.vnp_TxnRef;
     const responseCode = vnpParams.vnp_ResponseCode;
     const transactionStatus = vnpParams.vnp_TransactionStatus || responseCode;
     const vnpAmount = Number(vnpParams.vnp_Amount || 0);
 
-    const booking = await Booking.findOne({
-        where: { transactionRef: txnRef },
-        include: [
-            { model: Hotel, as: "hotel" },
-            { model: Room, as: "room" },
-            { model: User, as: "user", attributes: ["id", "username", "email", "phone"] },
-        ],
-    });
+    const t = await sequelize.transaction();
+    let booking = null;
+    let shouldSendSuccessEmail = false;
+    let outcome = null;
 
-    if (!booking) {
-        return {
-            ok: false,
-            rspCode: "01",
-            message: "Không tìm thấy đơn đặt phòng tương ứng với mã giao dịch.",
-            booking: null,
-        };
-    }
+    try {
+        booking = await Booking.findOne({
+            where: { transactionRef: txnRef },
+            include: [
+                { model: Hotel, as: "hotel" },
+                { model: Room, as: "room" },
+                { model: User, as: "user", attributes: ["id", "username", "email", "phone"] },
+            ],
+            transaction: t,
+            lock: t.LOCK.UPDATE,
+        });
 
-    const expectedAmount = Math.round(Number(booking.totalPrice) * 100);
-    if (vnpAmount !== expectedAmount) {
-        return {
-            ok: false,
-            rspCode: "04",
-            message: "Số tiền thanh toán không khớp với giá trị đơn đặt phòng.",
-            booking,
-        };
-    }
+        if (!booking) {
+            await t.rollback();
+            return {
+                ok: false,
+                rspCode: "01",
+                message: "Không tìm thấy đơn đặt phòng tương ứng với mã giao dịch.",
+                booking: null,
+            };
+        }
 
-    const isSuccess = responseCode === "00" && transactionStatus === "00";
-    if (!isSuccess) {
-        return {
-            ok: false,
-            rspCode: responseCode || "99",
-            message: VNP_RESPONSE_MESSAGES[responseCode] || VNP_RESPONSE_MESSAGES["99"],
-            booking,
-        };
-    }
+        const expectedAmount = Math.round(Number(booking.totalPrice) * 100);
+        if (vnpAmount !== expectedAmount) {
+            await t.rollback();
+            return {
+                ok: false,
+                rspCode: "04",
+                message: "Số tiền thanh toán không khớp với giá trị đơn đặt phòng.",
+                booking,
+            };
+        }
 
-    if (booking.isPaid) {
-        return {
+        const isSuccess = responseCode === "00" && transactionStatus === "00";
+        if (!isSuccess) {
+            await t.rollback();
+            return {
+                ok: false,
+                rspCode: responseCode || "99",
+                message: VNP_RESPONSE_MESSAGES[responseCode] || VNP_RESPONSE_MESSAGES["99"],
+                booking,
+            };
+        }
+
+        if (booking.isPaid) {
+            await t.rollback();
+            return {
+                ok: booking.status !== "cancelled",
+                alreadyPaid: true,
+                rspCode: "02",
+                message:
+                    booking.status === "cancelled" && booking.refundStatus === "pending"
+                        ? "Giao dịch thanh toán muộn đã được ghi nhận chờ hoàn tiền trước đó."
+                        : "Đơn đặt phòng đã được thanh toán và xác nhận trước đó.",
+                booking,
+            };
+        }
+
+        // Late payment arrived after 15-minute auto-cancel (e.g. minute 16):
+        // Keep booking cancelled to prevent double-booking, record payment and flag refundStatus='pending'
+        // so Admin/Owner can reconcile and refund via VNPay Merchant Portal without losing customer funds.
+        if (booking.status === "cancelled") {
+            booking.isPaid = true;
+            booking.paidAt = new Date();
+            booking.paymentMethod = "VNPay";
+            booking.refundStatus = "pending";
+            await booking.save({ transaction: t });
+            await t.commit();
+            return {
+                ok: false,
+                latePaymentRefundPending: true,
+                rspCode: "00",
+                message:
+                    "Đơn đặt phòng đã quá hạn 15 phút và tự hủy trước khi thanh toán hoàn tất. Hệ thống đã ghi nhận giao dịch và tự động chuyển sang trạng thái chờ hoàn tiền (refundStatus = pending) để đối soát hoàn trả qua VNPay.",
+                booking,
+            };
+        }
+
+        if (isBookingPastCheckOut(booking)) {
+            await t.rollback();
+            return {
+                ok: false,
+                rspCode: "02",
+                message: "Đơn đặt phòng đã đến hoặc quá ngày trả phòng, không thể xác nhận thanh toán.",
+                booking,
+            };
+        }
+
+        booking.isPaid = true;
+        booking.paidAt = new Date();
+        booking.paymentMethod = "VNPay";
+        if (booking.status === "pending") {
+            booking.status = "confirmed";
+        }
+        await booking.save({ transaction: t });
+        await t.commit();
+
+        shouldSendSuccessEmail = true;
+        outcome = {
             ok: true,
-            alreadyPaid: true,
-            rspCode: "02",
-            message: "Đơn đặt phòng đã được thanh toán và xác nhận trước đó.",
+            alreadyPaid: false,
+            rspCode: "00",
+            message: VNP_RESPONSE_MESSAGES["00"],
             booking,
         };
+    } catch (err) {
+        if (!t.finished) {
+            await t.rollback();
+        }
+        throw err;
     }
 
-    if (booking.status === "cancelled") {
-        return {
-            ok: false,
-            rspCode: "02",
-            message: "Đơn đặt phòng đã bị hủy hoặc quá thời hạn thanh toán (15 phút). Vui lòng đặt phòng mới.",
+    // Send confirmation email outside DB transaction
+    if (shouldSendSuccessEmail && booking) {
+        const mailSent = await sendPaymentSuccessEmail({
+            user: booking.user,
             booking,
-        };
+            hotel: booking.hotel,
+        });
+        if (mailSent && !booking.isSendMail) {
+            booking.isSendMail = true;
+            await booking.save();
+        }
     }
 
-    if (isBookingPastCheckOut(booking)) {
-        return {
-            ok: false,
-            rspCode: "02",
-            message: "Đơn đặt phòng đã đến hoặc quá ngày trả phòng, không thể xác nhận thanh toán.",
-            booking,
-        };
-    }
-
-    booking.isPaid = true;
-    booking.paidAt = new Date();
-    booking.paymentMethod = "VNPay";
-    if (booking.status === "pending") {
-        booking.status = "confirmed";
-    }
-    await booking.save();
-
-    // Send confirmation email asynchronously / safely
-    const mailSent = await sendPaymentSuccessEmail({
-        user: booking.user,
-        booking,
-        hotel: booking.hotel,
-    });
-    if (mailSent && !booking.isSendMail) {
-        booking.isSendMail = true;
-        await booking.save();
-    }
-
-    return {
-        ok: true,
-        alreadyPaid: false,
-        rspCode: "00",
-        message: VNP_RESPONSE_MESSAGES["00"],
-        booking,
-    };
+    return outcome;
 };
 
 // GET /api/payments/vnpay/return (Frontend calls this with VNPay return query params)

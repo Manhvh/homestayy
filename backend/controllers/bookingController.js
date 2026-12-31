@@ -10,34 +10,53 @@ import { calculateBookingPrice } from "../utils/pricingUtils.js";
 import { getTomorrowStart, validateBookingStatusTransition } from "../utils/bookingUtils.js";
 
 export const VNPAY_PENDING_TTL_MS = 15 * 60 * 1000; // 15 minutes matching VNPay vnp_ExpireDate
+export const PAY_AT_HOTEL_PENDING_TTL_MS =
+    (Number(process.env.PAY_AT_HOTEL_PENDING_TTL_HOURS) || 24) * 60 * 60 * 1000; // 24 hours holding TTL for unapproved Pay At Hotel orders
+export const MAX_PENDING_BOOKINGS_PER_USER =
+    Number(process.env.MAX_PENDING_BOOKINGS_PER_USER) || 3;
 
 /**
  * Automatically cancel stale unpaid pending bookings:
  * 1. Abandoned unpaid VNPay bookings older than 15 minutes (matching VNPay vnp_ExpireDate)
  *    so rooms are never locked indefinitely when customers abandon the payment gateway.
- * 2. Unpaid pending bookings whose check-out date has arrived or passed (today >= checkOutDate)
+ * 2. Unapproved "Pay At Hotel" pending bookings older than 24 hours (holding TTL)
+ *    so unconfirmed reservations do not hold calendar slots until check-out.
+ * 3. Unpaid pending bookings whose check-out date has arrived or passed (today >= checkOutDate)
  *    so expired orders cannot remain pending in the past.
+ *
+ * Passing `{ roomId }` inside a booking transaction scopes the UPDATE strictly to that room,
+ * preventing InnoDB cross-room gap/row lock deadlocks between concurrent bookings on different rooms.
  */
-export const expireStaleBookings = async (transaction = undefined) => {
+export const expireStaleBookings = async (transaction = undefined, { roomId = undefined } = {}) => {
     try {
-        const cutoff = new Date(Date.now() - VNPAY_PENDING_TTL_MS);
-        const tomorrow = getTomorrowStart(new Date());
+        const now = Date.now();
+        const vnpayCutoff = new Date(now - VNPAY_PENDING_TTL_MS);
+        const payAtHotelCutoff = new Date(now - PAY_AT_HOTEL_PENDING_TTL_MS);
+        const tomorrow = getTomorrowStart(new Date(now));
+        const whereClause = {
+            status: "pending",
+            isPaid: false,
+            [Op.or]: [
+                {
+                    paymentMethod: "VNPay",
+                    createdAt: { [Op.lt]: vnpayCutoff },
+                },
+                {
+                    paymentMethod: "Pay At Hotel",
+                    createdAt: { [Op.lt]: payAtHotelCutoff },
+                },
+                {
+                    checkOutDate: { [Op.lt]: tomorrow },
+                },
+            ],
+        };
+        if (roomId !== undefined && roomId !== null) {
+            whereClause.roomId = roomId;
+        }
         const [affected] = await Booking.update(
             { status: "cancelled" },
             {
-                where: {
-                    status: "pending",
-                    isPaid: false,
-                    [Op.or]: [
-                        {
-                            paymentMethod: "VNPay",
-                            createdAt: { [Op.lt]: cutoff },
-                        },
-                        {
-                            checkOutDate: { [Op.lt]: tomorrow },
-                        },
-                    ],
-                },
+                where: whereClause,
                 ...(transaction ? { transaction } : {}),
             }
         );
@@ -204,8 +223,21 @@ export const createBookings = async (req, res) => {
             });
         }
 
-        // Expire stale unpaid VNPay and overdue pending bookings before checking room conflicts
-        await expireStaleBookings(t);
+        // Expire stale unpaid bookings strictly for THIS locked room to prevent cross-room deadlocks
+        await expireStaleBookings(t, { roomId: roomData.id });
+
+        // Anti-hoarding guard: cap concurrent unapproved pending bookings per user
+        const activePendingCount = await Booking.count({
+            where: { userId, status: "pending", isPaid: false },
+            transaction: t,
+        });
+        if (activePendingCount >= MAX_PENDING_BOOKINGS_PER_USER) {
+            await t.rollback();
+            return res.status(429).json({
+                success: false,
+                message: `Bạn đang có ${activePendingCount} đơn chờ xác nhận/thanh toán. Vui lòng hoàn tất hoặc hủy bớt đơn cũ trước khi đặt thêm (tối đa ${MAX_PENDING_BOOKINGS_PER_USER} đơn chờ cùng lúc).`,
+            });
+        }
 
         // Perform a locking read on bookings to check conflicts against latest committed state
         const conflictingBooking = await Booking.findOne({
