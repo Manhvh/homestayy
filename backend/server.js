@@ -81,13 +81,20 @@ app.use(
 app.use(express.json({ limit: '2mb' }));
 
 // Lazy one-time DB initialization for serverless runtimes (e.g. Vercel Functions)
+// IMPORTANT: Never run sequelize.sync({ alter: true }) on every Serverless cold start —
+// running DDL ALTER TABLE across concurrent Lambdas against TiDB Cloud takes ~25-30s and causes FK lock contention.
+// Schema sync/seeding on Serverless only runs when explicitly opted in via DB_SYNC_ON_START=true.
 let serverlessInitPromise = null;
 const ensureServerInitialized = () => {
     if (!serverlessInitPromise) {
-        serverlessInitPromise = initServer({ skipExternalVerify: Boolean(process.env.VERCEL) }).catch((err) => {
-            serverlessInitPromise = null;
-            throw err;
-        });
+        if (process.env.VERCEL && process.env.DB_SYNC_ON_START !== 'true') {
+            serverlessInitPromise = Promise.resolve();
+        } else {
+            serverlessInitPromise = initServer({ skipExternalVerify: Boolean(process.env.VERCEL) }).catch((err) => {
+                serverlessInitPromise = null;
+                throw err;
+            });
+        }
     }
     return serverlessInitPromise;
 };

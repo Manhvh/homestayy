@@ -21,9 +21,9 @@ const sslOption = USE_SSL
       }
     : undefined;
 
-// Auto create database if it doesn't exist (mainly for local dev)
+// Auto create database if it doesn't exist (local dev only; skip on production/serverless to avoid extra TLS handshake)
 const ensureDatabaseExists = async () => {
-    if (DB_URL) return;
+    if (DB_URL || process.env.VERCEL || process.env.NODE_ENV === "production") return;
     try {
         const connection = await mysql.createConnection({
             host: DB_HOST,
@@ -43,6 +43,12 @@ const commonConfig = {
     dialect: "mysql",
     dialectModule: mysql2,
     logging: false,
+    pool: {
+        max: process.env.VERCEL ? 5 : 10,
+        min: 0,
+        acquire: 15000,
+        idle: 10000,
+    },
     dialectOptions: {
         dateStrings: true,
         typeCast: true,

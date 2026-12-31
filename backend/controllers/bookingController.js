@@ -27,9 +27,20 @@ export const MAX_PENDING_BOOKINGS_PER_USER =
  * Passing `{ roomId }` inside a booking transaction scopes the UPDATE strictly to that room,
  * preventing InnoDB cross-room gap/row lock deadlocks between concurrent bookings on different rooms.
  */
-export const expireStaleBookings = async (transaction = undefined, { roomId = undefined } = {}) => {
+let lastGlobalExpireAt = 0;
+const EXPIRE_THROTTLE_MS = 60 * 1000; // Avoid running global UPDATE on every read API call in production
+
+export const expireStaleBookings = async (transaction = undefined, { roomId = undefined, force = false } = {}) => {
     try {
         const now = Date.now();
+        // Always run immediately inside transactions, room-scoped checks, tests, or forced calls
+        const isScopedOrTest = Boolean(transaction) || roomId !== undefined || force || process.env.NODE_ENV === "test";
+        if (!isScopedOrTest && now - lastGlobalExpireAt < EXPIRE_THROTTLE_MS) {
+            return 0;
+        }
+        if (!isScopedOrTest) {
+            lastGlobalExpireAt = now;
+        }
         const vnpayCutoff = new Date(now - VNPAY_PENDING_TTL_MS);
         const payAtHotelCutoff = new Date(now - PAY_AT_HOTEL_PENDING_TTL_MS);
         const tomorrow = getTomorrowStart(new Date(now));
