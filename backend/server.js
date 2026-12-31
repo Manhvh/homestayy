@@ -80,6 +80,34 @@ app.use(
 // Parse JSON request bodies
 app.use(express.json({ limit: '2mb' }));
 
+// Lazy one-time DB initialization for serverless runtimes (e.g. Vercel Functions)
+let serverlessInitPromise = null;
+const ensureServerInitialized = () => {
+    if (!serverlessInitPromise) {
+        serverlessInitPromise = initServer({ skipExternalVerify: Boolean(process.env.VERCEL) }).catch((err) => {
+            serverlessInitPromise = null;
+            throw err;
+        });
+    }
+    return serverlessInitPromise;
+};
+
+app.use('/api', async (req, res, next) => {
+    if (process.env.NODE_ENV === 'test' || req.path === '/health') {
+        return next();
+    }
+    try {
+        await ensureServerInitialized();
+        return next();
+    } catch (err) {
+        console.error('Serverless init error:', err);
+        return res.status(503).json({
+            success: false,
+            message: 'Máy chủ đang khởi tạo kết nối cơ sở dữ liệu, vui lòng thử lại sau giây lát.',
+        });
+    }
+});
+
 // Swagger / OpenAPI Documentation
 app.get('/api-docs.json', (req, res) => res.json(swaggerSpec));
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, { customSiteTitle: 'ManhVHomestay API Docs' }));
@@ -139,8 +167,8 @@ app.use((err, req, res, _next) => {
     });
 });
 
-// Connect to MySQL, synchronize tables, auto-seed if empty, and verify Nodemailer SMTP connection
-export const initServer = async () => {
+// Connect to MySQL / TiDB Cloud, synchronize tables, auto-seed if empty, and verify services
+export const initServer = async ({ skipExternalVerify = false } = {}) => {
     await connectDB();
     await syncDatabase();
     if (process.env.AUTO_SEED === 'true') {
@@ -155,15 +183,17 @@ export const initServer = async () => {
         }
     }
     await expireStaleBookings();
-    await verifyCloudinary();
-    await verifyMailer();
+    if (!skipExternalVerify) {
+        await verifyCloudinary();
+        await verifyMailer();
+    }
 };
 
 const isDirectRun =
     process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1];
 
 if (isDirectRun) {
-    initServer();
+    serverlessInitPromise = initServer();
     // Periodically expire abandoned unpaid VNPay bookings and overdue pending bookings every 5 minutes
     const cleanupTimer = setInterval(() => {
         expireStaleBookings();

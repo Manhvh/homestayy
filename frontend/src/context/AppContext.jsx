@@ -4,8 +4,12 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import AuthModal from '../components/AuthModal.jsx';
 import ProfileModal from '../components/ProfileModal.jsx';
-
-axios.defaults.baseURL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:4000';
+axios.defaults.baseURL =
+    import.meta.env.VITE_BACKEND_URL !== undefined
+        ? import.meta.env.VITE_BACKEND_URL
+        : import.meta.env.PROD
+        ? ''
+        : 'http://localhost:4000';
 
 const AppContext = createContext();
 

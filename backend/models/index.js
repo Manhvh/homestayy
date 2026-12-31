@@ -44,13 +44,19 @@ Review.belongsTo(Room, { foreignKey: "roomId", as: "room" });
 Booking.hasOne(Review, { foreignKey: "bookingId", as: "review", onDelete: "SET NULL" });
 Review.belongsTo(Booking, { foreignKey: "bookingId", as: "booking" });
 
-// Function to synchronize tables with MySQL
+// Function to synchronize tables with MySQL / TiDB Cloud
 export const syncDatabase = async () => {
     try {
         await sequelize.sync({ alter: true });
         console.log("All MySQL tables synchronized successfully.");
     } catch (err) {
-        console.error("Database sync warning:", err.message);
+        console.warn("Database sync(alter) warning, falling back to sync():", err.message);
+        try {
+            await sequelize.sync();
+            console.log("All MySQL tables ensured via sync().");
+        } catch (fallbackErr) {
+            console.error("Database sync fallback error:", fallbackErr.message);
+        }
     }
 };
 

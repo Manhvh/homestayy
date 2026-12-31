@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { Sequelize } from "sequelize";
+import mysql2 from "mysql2";
 import mysql from "mysql2/promise";
 
 const DB_NAME = process.env.MYSQL_DATABASE || "homestay_db";
@@ -40,6 +41,7 @@ const ensureDatabaseExists = async () => {
 
 const commonConfig = {
     dialect: "mysql",
+    dialectModule: mysql2,
     logging: false,
     dialectOptions: {
         dateStrings: true,
